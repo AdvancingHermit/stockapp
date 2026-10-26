@@ -1,0 +1,2 @@
+INSERT INTO STOCKS (PORTFOLIO_ID, TICKER)
+VALUES (:portfolioID, :ticker)

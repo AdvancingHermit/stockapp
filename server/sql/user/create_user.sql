@@ -1,0 +1,3 @@
+INSERT INTO USERS (USERNAME, PASSWORD)
+VALUES (:usernameIn, :passwordIn)
+RETURNING USER_ID INTO :user_id_out
