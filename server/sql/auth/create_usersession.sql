@@ -1,0 +1,2 @@
+INSERT INTO USERSESSION (SESSION_ID, SESSION_TOKEN, USER_ID)
+VALUES (:session_id, :session_token, :user_id)

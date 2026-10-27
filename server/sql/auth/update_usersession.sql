@@ -1,0 +1,3 @@
+UPDATE USERSESSION 
+SET SESSION_TOKEN = :new_token
+WHERE USER_ID = :user_id

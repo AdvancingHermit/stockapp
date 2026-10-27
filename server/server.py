@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Query
-from models import *
+
 from stringJSON import *
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -13,6 +13,12 @@ from oracledb.exceptions import IntegrityError
 
 from connect_database import *
 from stock import get_tickers
+from sql.stock.stock_queries import load_stock_sql
+from sql.user.user_queries import load_user_sql
+from sql.auth.auth_queries import load_auth_sql
+from models import user_model, portfolio_model, stock_model, transaction_model 
+from validation import *
+from helpers import stringsToJSON
 
 app = FastAPI()
 
@@ -30,7 +36,7 @@ async def read_item(tickers: str = Query(..., description='Comma-separated list 
     return get_tickers(formattedString)
 
 @app.post("/createUser/")
-async def create_item(user: User):
+async def create_item(user: user_model.User):
     try:
         with get_connection() as connection:
             with connection.cursor() as cursor:
@@ -38,11 +44,7 @@ async def create_item(user: User):
                 hashed_password_str = hashed_password.decode('utf-8') 
                 user_id_var = cursor.var(oracledb.NUMBER)
 
-                cursor.execute("""
-                    INSERT INTO USERS (USERNAME, PASSWORD) 
-                    VALUES (:usernameIn, :passwordIn)
-                    RETURNING USER_ID INTO :user_id_out
-                """, {
+                cursor.execute(load_user_sql("create_user"), {
                     "usernameIn": user.username,
                     "passwordIn": hashed_password_str,
                     "user_id_out": user_id_var
@@ -53,10 +55,7 @@ async def create_item(user: User):
                 session_id = str(uuid.uuid4())
                 session_token = str(uuid.uuid4())
 
-                cursor.execute("""
-                    INSERT INTO USERSESSION (SESSION_ID, SESSION_TOKEN, USER_ID)
-                    VALUES (:session_id, :session_token, :user_id)
-                """, {
+                cursor.execute(load_auth_sql("create_usersession"), {
                     "session_id": session_id,
                     "session_token": session_token,
                     "user_id": user_id
@@ -70,19 +69,19 @@ async def create_item(user: User):
         raise
 
 @app.post("/createPortfolio/")
-async def create_item(portfolio: Portfolio, sessionToken: str):
+async def create_item(portfolio: portfolio_model.Portfolio, sessionToken: str):
     if not validate_token(portfolio.userID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
             print(portfolio)
-            cursor.execute("""INSERT INTO PORTFOLIOS (USER_ID, PORTFOLIO_NAME) VALUES (:userID, :portfolioName)""", 
-                        {"userID": portfolio.userID, "portfolioName": portfolio.portfolioName})
+            cursor.execute(load_stock_sql("create_portfolio"), 
+                           {"userID": portfolio.userID, "portfolioName": portfolio.portfolioName})
             connection.commit()
     return portfolio
     
 @app.post("/createStock/")
-async def create_item(stock: Stock, sessionToken: str):
+async def create_item(stock: stock_model.Stock, sessionToken: str):
     if not validate_portfolio(stock.portfolioID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     print("YO")
@@ -90,22 +89,21 @@ async def create_item(stock: Stock, sessionToken: str):
     with get_connection() as connection:
         with connection.cursor() as cursor:
             print(stock)
-            cursor.execute("""INSERT INTO STOCKS (PORTFOLIO_ID, TICKER) VALUES (:portfolioID, :ticker )""", 
-                        {"portfolioID": stock.portfolioID, "TICKER": stock.ticker})
+            cursor.execute(load_stock_sql("create_userstock"), 
+                           {"portfolioID": stock.portfolioID, "TICKER": stock.ticker})
             connection.commit()
     return stock
 
 @app.post("/createTransaction/")
-async def create_item(transaction: Transaction, sessionToken: str):
+async def create_item(transaction: transaction_model.Transaction, sessionToken: str):
     if not validate_stock(transaction.stockID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     print(transaction)
     with get_connection() as connection:
         with connection.cursor() as cursor:
             print(transaction)
-            cursor.execute("""INSERT INTO TRANSACTIONS (STOCK_ID, SHARE_PRICE, AMOUNT, TOTAL_PRICE, TRANSACTION_TYPE, TRANSACTION_DATE) 
-                        VALUES (:stockID, :sharePrice, :amount, :totalPrice, :transactionType, :transactionDate )""", 
-                        {"stockID": transaction.stockID, "sharePrice": transaction.sharePrice, "amount": transaction.amount, "totalPrice": transaction.totalPrice, "transactionType": transaction.transactionType, "transactionDate": transaction.transactionDate})
+            cursor.execute(load_stock_sql("create_transaction"), 
+                           {"stockID": transaction.stockID, "sharePrice": transaction.sharePrice, "amount": transaction.amount, "totalPrice": transaction.totalPrice, "transactionType": transaction.transactionType, "transactionDate": transaction.transactionDate})
             connection.commit()
     return transaction
 
@@ -114,8 +112,8 @@ async def read_item(username: str, password: str):
     with get_connection() as connection:
         with connection.cursor() as cursor:
             print(username, password)
-            cursor.execute("""SELECT USER_ID, PASSWORD FROM USERS WHERE USERNAME = :usernameIn """, 
-                        {"usernameIn": username})
+            cursor.execute(load_user_sql("check_user"), 
+                           {"usernameIn": username})
             row = cursor.fetchone()
 
             if not row: 
@@ -128,11 +126,7 @@ async def read_item(username: str, password: str):
             
             new_session_token = str(uuid.uuid4())
 
-            cursor.execute("""
-                UPDATE USERSESSION 
-                SET SESSION_TOKEN = :new_token
-                WHERE USER_ID = :user_id
-            """, {
+            cursor.execute(load_auth_sql("update_usersession"), {
                 "new_token": new_session_token,
                 "user_id": user_id
             })
@@ -147,7 +141,7 @@ async def read_item(userID: int, sessionToken: str):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            cursor.execute("""SELECT PORTFOLIO_ID, PORTFOLIO_NAME FROM PORTFOLIOS WHERE USER_ID = :userID """, 
+            cursor.execute(load_stock_sql("get_user_portfolios"), 
                         {"userID": userID})
             res = cursor.fetchall()
             df = pd.DataFrame(data=res, columns=['Portfolio_ID', 'Portfolio_Name'])
@@ -159,7 +153,7 @@ async def read_item(portfolioID: int, sessionToken: str):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            cursor.execute("""SELECT STOCK_ID, TICKER FROM STOCKS WHERE PORTFOLIO_ID = :PortfolioID """, 
+            cursor.execute(load_stock_sql("get_portfolio_userstocks"), 
                         {"PortfolioID": portfolioID})
             res = cursor.fetchall()
             df = pd.DataFrame(data=res, columns=['Stock_ID', 'Ticker'])
@@ -172,9 +166,7 @@ async def read_item(stockID: int, sessionToken: str):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            cursor.execute("""SELECT TRANSACTION_ID, SHARE_PRICE, AMOUNT, TOTAL_PRICE, TRANSACTION_TYPE, TRANSACTION_DATE 
-                        FROM TRANSACTIONS 
-                        WHERE STOCK_ID = :stockID """, 
+            cursor.execute(load_stock_sql("get_userstock_transactions"), 
                         {"stockID": stockID})
             res = cursor.fetchall()
             df = pd.DataFrame(data=res, columns=['Transaction_ID', 'Share_Price', 'Amount', 'Total_Price', 'Transaction_Type', 'Transaction_Date'])
@@ -182,28 +174,14 @@ async def read_item(stockID: int, sessionToken: str):
 
 
 @app.get("/getPortfolioTransactions/{portfolioID}")
-async def get_portfolio_transactions(portfolioID: int, sessionToken: str):
+async def get_portfolio_transactions(portfolioID: int, userId: int, sessionToken: str):
     if not validate_portfolio(portfolioID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
 
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            cursor.execute("""
-                SELECT
-                    t.TRANSACTION_ID,
-                    t.STOCK_ID,
-                    s.TICKER,
-                    t.SHARE_PRICE,
-                    t.AMOUNT,
-                    t.TOTAL_PRICE,
-                    t.TRANSACTION_TYPE,
-                    t.TRANSACTION_DATE
-                FROM TRANSACTIONS t
-                JOIN STOCKS s
-                  ON t.STOCK_ID = s.STOCK_ID
-                WHERE s.PORTFOLIO_ID = :portfolioID
-                ORDER BY t.TRANSACTION_DATE
-            """, {"portfolioID": portfolioID})
+            cursor.execute(load_stock_sql("get_userstock_transactions"), 
+                           {"portfolioID": portfolioID, "userID": userId})
 
             rows = cursor.fetchall()
 
