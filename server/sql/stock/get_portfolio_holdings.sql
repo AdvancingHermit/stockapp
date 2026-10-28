@@ -1,0 +1,8 @@
+SELECT h.HOLDING_ID,
+       s.STOCK_ID,
+       s.TICKER,
+       s.NAME
+FROM   HOLDINGS h
+JOIN   STOCKS s ON s.STOCK_ID = h.STOCK_ID
+WHERE  h.PORTFOLIO_ID = :portfolio_id
+ORDER BY s.TICKER

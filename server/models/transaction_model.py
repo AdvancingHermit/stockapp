@@ -3,7 +3,7 @@ from typing import Optional
 
 class Transaction(BaseModel):
     transactionID: Optional[float] = None
-    stockID: float
+    holdingID: float
     sharePrice: float
     amount: float
     totalPrice: float
