@@ -37,6 +37,7 @@ async def create_item(user: user_model.User):
     try:
         with get_connection() as connection:
             with connection.cursor() as cursor:
+                print(user)
                 hashed_password = bcrypt.hashpw(user.password.encode('utf-8'), bcrypt.gensalt())
                 hashed_password_str = hashed_password.decode('utf-8') 
                 user_id_var = cursor.var(oracledb.NUMBER)
