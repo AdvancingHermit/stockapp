@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
+import secrets, hashlib
 
 import pandas as pd
 import bcrypt
@@ -17,7 +18,15 @@ from models import user_model, portfolio_model, stock_model, transaction_model, 
 from validation import *
 from helpers import stringsToJSON
 
-app = FastAPI()
+from contextlib import asynccontextmanager
+from connect_database import pool
+
+@asynccontextmanager
+async def lifespan(app):
+    yield
+    pool.close()
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,12 +43,19 @@ async def read_item(tickers: str = Query(..., description='Comma-separated list 
 
 @app.post("/createUser/")
 async def create_item(user: user_model.User):
+    hashed_password = bcrypt.hashpw(user.password.encode('utf-8'), bcrypt.gensalt())
+    hashed_password_str = hashed_password.decode('utf-8') 
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    print(user)
+    print(user.username, user.password)
+
     try:
         with get_connection() as connection:
             with connection.cursor() as cursor:
                 print(user)
-                hashed_password = bcrypt.hashpw(user.password.encode('utf-8'), bcrypt.gensalt())
-                hashed_password_str = hashed_password.decode('utf-8') 
+                
                 user_id_var = cursor.var(oracledb.NUMBER)
 
                 cursor.execute(load_user_sql("create_user"), {
@@ -48,26 +64,27 @@ async def create_item(user: user_model.User):
                     "user_id_out": user_id_var
                 })
 
-                user_id = user_id_var.getvalue()[0]
-
-                session_id = str(uuid.uuid4())
-                session_token = str(uuid.uuid4())
+                user_id = int(user_id_var.getvalue()[0])
 
                 cursor.execute(load_auth_sql("create_usersession"), {
-                    "session_id": session_id,
-                    "session_token": session_token,
+                    "session_token": token_hash,
                     "user_id": user_id
                 })
 
                 connection.commit()
-        return user
+        print({"user_id": user_id, "username": user.username, "token": token})
+        return {"user_id": user_id, "username": user.username, "token": token}
     except IntegrityError as e:
         if "ORA-00001" in str(e):
             return JSONResponse(status_code=400, content={"error": "Username already exists"})
         raise
+    print("idk")
+    return None 
 
 @app.post("/createPortfolio/")
 async def create_item(portfolio: portfolio_model.Portfolio, sessionToken: str):
+    print(portfolio)
+    print(sessionToken)
     if not validate_token(portfolio.userID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
@@ -145,7 +162,7 @@ async def read_item(username: str, password: str):
 
             return stringsToJSON(["user_id", "session_token"], [str(user_id), new_session_token])
 
-@app.get("/getPortfolios/{userID}")
+@app.get("/getPortfolios/")
 async def read_item(userID: int, sessionToken: str):
     if not validate_token(userID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
@@ -154,8 +171,9 @@ async def read_item(userID: int, sessionToken: str):
             cursor.execute(load_stock_sql("get_user_portfolios"), 
                         {"userID": userID})
             res = cursor.fetchall()
-            df = pd.DataFrame(data=res, columns=['Portfolio_ID', 'Portfolio_Name'])
-    return df.to_json(index=False)
+            df = pd.DataFrame(data=res, columns=['id', 'name'])
+            return df.to_json(orient="records")
+    return None
 
 @app.get("/getHoldings/{portfolioID}")
 async def read_item(portfolioID: int, sessionToken: str):

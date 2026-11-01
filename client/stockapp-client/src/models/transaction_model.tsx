@@ -1,5 +1,5 @@
 export class CreateTransactionModel {
-    private holdingID: number
+    holdingID: number
     sharePrice: number
     amount: number
     totalPrice: number
@@ -17,8 +17,8 @@ export class CreateTransactionModel {
 }
 
 export class ViewTransactionModel {
-    private transactionID: number
-    private holdingID: number
+    transactionID: number
+    holdingID: number
     sharePrice: number
     amount: number
     totalPrice: number

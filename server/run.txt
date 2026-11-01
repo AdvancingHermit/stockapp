@@ -1,0 +1,2 @@
+server\server-venv\Scripts\activate
+fastapi dev server/server.py

@@ -4,7 +4,7 @@ export type Argument = string | number
 export class Params extends Map<string, Argument> {}
 
 function create_url_formatted_params(params: Params) : string {
-    if (params.size == 0)
+    if (params == null || params.size == 0)
         return ""
 
     var args_string: string = ""
@@ -36,8 +36,8 @@ export async function send_get_request<T>(endpoint: string, params: Params) : Pr
     return jsonResponse as T
 }
 
-export async function send_post_request(endpoint: string, jsonBody: string) : Promise<any> {
-    const url: string = baseUrl + endpoint
+export async function send_post_request(endpoint: string, jsonBody: string, params: Params = new Params()) : Promise<any> {
+    const url: string = baseUrl + endpoint + create_url_formatted_params(params)
     console.log(url)
 
     fetch(url,{

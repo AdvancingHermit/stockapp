@@ -1,5 +1,5 @@
 export class Stock {
-    private stockID: number
+    stockID: number
     ticker: string
     name?: string
 

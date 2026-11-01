@@ -1,11 +1,11 @@
 export class HoldingView {
-    private holdingID: number
+    holdingID: number
     ticker: string
     shares: number
     avgPrice: number
     totalPrice: number
-    private portfolioID: number
-    private stockID: number
+    portfolioID: number
+    stockID: number
 
   constructor(holdingID: number, ticker: string, shares: number, avgPrice: number, totalPrice: number, portfolioID: number, stockID: number) {
     this.holdingID = holdingID

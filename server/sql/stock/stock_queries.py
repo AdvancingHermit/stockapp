@@ -1,7 +1,7 @@
 from functools import cache
 from pathlib import Path
 
-SQL_DIR = Path(__file__).resolve()
+SQL_DIR = Path(__file__).resolve().parent
 
 @cache
 def load_stock_sql(name: str) -> str:

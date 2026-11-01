@@ -1,22 +1,21 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { check_user } from '../controllers/user_controller'
+import { useUser } from '../controllers/global_controller'
 import { UserRegisterModel, type UserLoggedInModel } from '../models/user_model'
 
 function Login() {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
+  const { setUser } = useUser();
 
   async function logUserIn(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault() // stop the page from reloading on submit
 
     const userToLogin = new UserRegisterModel(username, password)
     const res: UserLoggedInModel | null = await check_user(userToLogin)
-
-    if (res === null)
-      console.log("Err")
-    else
-      console.log(res)
+    if (res) 
+        setUser(res);
   }
 
   return (

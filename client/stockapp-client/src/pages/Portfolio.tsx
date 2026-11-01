@@ -1,22 +1,51 @@
+import { useState, useEffect } from 'react'
+import type { SubmitEvent } from 'react'
+import { create_portfolio, get_portfolios_for_user } from '../controllers/portfolio_controller'
+import { useUser } from '../controllers/global_controller'
+import { CreatePortfolioModel, PortfolioViewModel } from '../models/portfolio_model'
+import PortfolioList from '../components/portfolio_component'
+
 function Portfolio() {
+  const { user } = useUser()
+  const [portfolioName, setportfolioName] = useState("")
+  const [portfolios, setPortfolios] = useState<PortfolioViewModel[] | null>(null)
+
+  useEffect(() => {
+    get_portfolios_for_user(user).then(setPortfolios).catch(console.error)
+  }, [user])
+
+
+  async function createPortfolio(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault() // stop the page from reloading on submit
+    if (user == null)
+      return
+
+    const newPortfolio = new CreatePortfolioModel(portfolioName, user.id)
+    await create_portfolio(newPortfolio, user)
+  }
 
   return (
     <>
     <div>
       <h1>
-        Login
+        Portfolios
       </h1>
     </div>
 
-    <div>
-        <form>
-            <label>Username:</label>
-            <input type="text" id="username" />
-            <label>Password:</label>
-            <input type="text" id="password" />
-        </form>
-        <button type="button"> Login </button>
-    </div>
+    <form onSubmit={createPortfolio}>
+      <p>Create Portfolio</p>
+      <label htmlFor="username">Portfolio Name:</label>
+      <input
+        type="text"
+        id="portfolioName"
+        value={portfolioName}
+        onChange={e => setportfolioName(e.target.value)}
+      />
+
+      <button type="submit">Login</button>
+    </form>
+
+    <PortfolioList portfolios={portfolios} />
 
     </>
   )

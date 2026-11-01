@@ -1,9 +1,19 @@
-export class Portfolio {
-    private portfolioID: number
+export class CreatePortfolioModel {
+    portfolioName: string
+    userID: number
+
+  constructor(name: string, userID: number) {
+    this.portfolioName = name
+    this.userID = userID
+  }
+}
+
+export class PortfolioViewModel {
+    id: number
     name: string
 
-  constructor(portfolioID: number, name: string) {
-    this.portfolioID = portfolioID
+  constructor(id: number, name: string) {
+    this.id = id
     this.name = name
   }
 }

@@ -1,7 +1,7 @@
 export class Holding {
-    private holdingID: number
-    private portfolioID: number
-    private stockID: number
+    holdingID: number
+    portfolioID: number
+    stockID: number
 
   constructor(holdingID: number, portfolioID: number, stockID: number) {
     this.holdingID = holdingID

@@ -1,23 +1,25 @@
 export class UserRegisterModel {
-    userName: string
+    username: string
     password: string
 
-  constructor(userName: string, password: string) {
-    this.userName = userName
+  constructor(username: string, password: string) {
+    this.username = username
     this.password = password
   }
 }
 
 export class UserLoggedInModel {
-    private userID: number
-    userName: string
+    private user_id: number
+    username: string
+    token: string
 
-  constructor(userID: number, userName: string) {
-    this.userID = userID
-    this.userName = userName
+  constructor(user_id: number, username: string, token: string) {
+    this.user_id = user_id
+    this.username = username
+    this.token = token
   }
 
   get id(): number {
-    return this.userID
+    return this.user_id
   }
 }
