@@ -1,11 +1,19 @@
-export class Holding {
-    holdingID: number
+export class CreateHoldingModel {
     portfolioID: number
-    stockID: number
+    ticker: string
 
-  constructor(holdingID: number, portfolioID: number, stockID: number) {
-    this.holdingID = holdingID
+  constructor(portfolioID: number, ticker: string) {
     this.portfolioID = portfolioID
-    this.stockID = stockID
+    this.ticker = ticker
+  }
+}
+
+export class DBHoldingModel {
+    holdingId: number
+    ticker: string
+
+  constructor(portfolioID: number, ticker: string) {
+    this.portfolioID = portfolioID
+    this.ticker = ticker
   }
 }

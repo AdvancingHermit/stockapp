@@ -32,8 +32,7 @@ export async function send_get_request<T>(endpoint: string, params: Params) : Pr
         }
     }
     const data = await response.json()
-    const jsonResponse = JSON.parse(data)
-    return jsonResponse as T
+    return (typeof data === "string" ? JSON.parse(data) : data) as T
 }
 
 export async function send_post_request(endpoint: string, jsonBody: string, params: Params = new Params()) : Promise<any> {

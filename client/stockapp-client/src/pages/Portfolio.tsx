@@ -3,7 +3,7 @@ import type { SubmitEvent } from 'react'
 import { create_portfolio, get_portfolios_for_user } from '../controllers/portfolio_controller'
 import { useUser } from '../controllers/global_controller'
 import { CreatePortfolioModel, PortfolioViewModel } from '../models/portfolio_model'
-import PortfolioList from '../components/portfolio_component'
+import PortfolioList from '../components/portfolio_list_component'
 
 function Portfolio() {
   const { user } = useUser()

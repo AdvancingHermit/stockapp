@@ -38,8 +38,9 @@ app.add_middleware(
 
 @app.get("/stock/")
 async def read_item(tickers: str = Query(..., description='Comma-separated list of tickers')):
-    formattedString = tickers.replace(",", " ")
-    return get_tickers(formattedString)
+    if not tickers:
+        return JSONResponse(status_code=400, content={"error": "Tickers are empty"})
+    return get_tickers(tickers)
 
 @app.post("/createUser/")
 async def create_item(user: user_model.User):
@@ -96,7 +97,7 @@ async def create_item(portfolio: portfolio_model.Portfolio, sessionToken: str):
     return portfolio
     
 @app.post("/createHolding/")
-async def create_item(holding: holding_model.Holding, ticker: str, sessionToken: str):
+async def create_item(holding: holding_model.Holding, sessionToken: str):
     if not validate_portfolio(holding.portfolioID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     print("YO")
@@ -104,20 +105,20 @@ async def create_item(holding: holding_model.Holding, ticker: str, sessionToken:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(load_stock_sql("get_stock_from_ticker"), 
-                           {"ticker": ticker})
-            res = cursor.fetchall()
-            print(res)
-            stock_id_var = cursor.var(oracledb.NUMBER)
+                           {"ticker": holding.ticker})
+            row  = cursor.fetchone()
             stock_id = 0
-            if len(res) == 0:
-                cursor.execute(load_stock_sql("create_stock"), 
-                                {"ticker": ticker})
-                stock_id = stock_id_var.getvalue()[0]
-            else:
-                stock_id = res[0]
 
-            cursor.execute(load_stock_sql("create_holding"), 
-                           {"portfolioID": holding.portfolioID, "stockID": stock_id.ticker})
+            if row is None:
+                stock_id_var = cursor.var(oracledb.NUMBER)
+                cursor.execute(load_stock_sql("create_stock"), 
+                                {"ticker": holding.ticker, "stockid": stock_id_var})
+                stock_id = int(stock_id_var.getvalue()[0])
+            else:
+                stock_id = row[0]
+
+            cursor.execute(load_stock_sql("create_holding"),
+                           {"portfolioID": holding.portfolioID, "stockID": stock_id})
             connection.commit()
     return holding
 
@@ -175,18 +176,24 @@ async def read_item(userID: int, sessionToken: str):
             return df.to_json(orient="records")
     return None
 
-@app.get("/getHoldings/{portfolioID}")
+@app.get("/getHoldings/")
 async def read_item(portfolioID: int, sessionToken: str):
+    print("Made it jojo")
     if not validate_portfolio(portfolioID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(load_stock_sql("get_portfolio_holdings"), 
-                          {"PortfolioID": portfolioID})
+                          {"portfolioID": portfolioID})
             res = cursor.fetchall()
-            df = pd.DataFrame(data=res, columns=['HOLDING_ID'])
+            df = pd.DataFrame(data=res, columns=['HOLDING_ID', 'STOCK_ID', 'TICKER', 'NAME'])
     print(df)
-    return df.to_json(index=False)
+    #return df.to_json(index=False1
+    COLUMNS = ["holding_id", "stock_id", "ticker", "name"]
+    list_ob = [dict(zip(COLUMNS, row)) for row in res]
+    print(list_ob)
+    print({"holdings": list_ob})
+    return {"holdings": list_ob}
         
 @app.get("/getTransactions/{holdingID}")
 async def read_item(holdingID: int, sessionToken: str):
@@ -201,15 +208,15 @@ async def read_item(holdingID: int, sessionToken: str):
     return df.to_json(index=False)
 
 
-@app.get("/getPortfolioTransactions/{portfolioID}")
-async def get_portfolio_transactions(portfolioID: int, userId: int, sessionToken: str):
+@app.get("/getPortfolioTransactions/")
+async def get_portfolio_transactions(portfolioID: int, sessionToken: str):
     if not validate_portfolio(portfolioID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
 
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(load_stock_sql("get_portfolio_transactions"), 
-                           {"portfolioID": portfolioID, "userID": userId})
+                           {"portfolioID": portfolioID})
 
             rows = cursor.fetchall()
 
@@ -217,7 +224,7 @@ async def get_portfolio_transactions(portfolioID: int, userId: int, sessionToken
 
     grouped_json = (
         df
-        .groupby("Ticker")
+        .groupby("TICKER")
         .apply(lambda sub: sub.to_dict(orient="records"))
         .to_json()
     )

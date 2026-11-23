@@ -4,4 +4,4 @@ from typing import Optional
 class Holding(BaseModel):
     holdingID: Optional[float] = None
     portfolioID: float
-    stockID: float
+    ticker: str
