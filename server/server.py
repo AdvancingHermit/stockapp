@@ -185,10 +185,7 @@ async def read_item(portfolioID: int, sessionToken: str):
         with connection.cursor() as cursor:
             cursor.execute(load_stock_sql("get_portfolio_holdings"), 
                           {"portfolioID": portfolioID})
-            res = cursor.fetchall()
-            df = pd.DataFrame(data=res, columns=['HOLDING_ID', 'STOCK_ID', 'TICKER', 'NAME'])
-    print(df)
-    #return df.to_json(index=False1
+            res = cursor.fetchall() 
     COLUMNS = ["holding_id", "stock_id", "ticker", "name"]
     list_ob = [dict(zip(COLUMNS, row)) for row in res]
     print(list_ob)
@@ -219,14 +216,9 @@ async def get_portfolio_transactions(portfolioID: int, sessionToken: str):
                            {"portfolioID": portfolioID})
 
             rows = cursor.fetchall()
-
-    df = pd.DataFrame(data=rows, columns=["TRANSACTION_ID", "NAME", "TICKER", "SHARE_PRICE", "AMOUNT", "TOTAL_PRICE", "TRANSACTION_TYPE", "TRANSACTION_DATE"])
-
-    grouped_json = (
-        df
-        .groupby("TICKER")
-        .apply(lambda sub: sub.to_dict(orient="records"))
-        .to_json()
-    )
-
-    return grouped_json
+            
+    COLUMNS = ["transaction_id", "name", "ticker", "share_price", "amount", "total_price", "transaction_type", "transaction_date"]
+    list_ob = [dict(zip(COLUMNS, row)) for row in rows]
+    print(list_ob)
+    print({"holdings": list_ob})
+    return {"holdings": list_ob}
