@@ -1,11 +1,3 @@
-export class HoldingViews {
-    holdings: HoldingView[]
-
-  constructor(holdings: HoldingView[]) {
-    this.holdings = holdings
-  }
-}
-
 export class HoldingView {
     holdingID: number
     ticker: string

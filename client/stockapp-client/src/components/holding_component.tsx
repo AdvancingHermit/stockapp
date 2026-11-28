@@ -10,10 +10,8 @@ export default function HoldingComponent({ holding }: Prop) {
 
   return (
     <div>
-        <p>{holding.ticker}</p>
-        <p>{holding.shares}</p>
-        <p>{holding.avgPrice}</p>
-        <p>{holding.totalPrice}</p>
+        <p>{holding.ticker}, {holding.currentPrice.toFixed(2)}</p>
+        <p>{holding.shares}, {holding.avgPrice.toFixed(2)}, {holding.totalPrice.toFixed(2)}</p>
     </div>
   )
 }

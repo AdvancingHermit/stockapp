@@ -1,6 +1,6 @@
 import { send_get_request, send_post_request, Params } from './api_controller'
 import { PortfolioViewModel } from '../models/portfolio_model'
-import { HoldingView, HoldingViews } from '../models/holding_view_model'
+import { HoldingView } from '../models/holding_view_model'
 import { CreateHoldingModel,  } from '../models/holding_model'
 import { UserLoggedInModel } from '../models/user_model'
 import { ViewPortfolioTransactionsModel, ViewPortfolioTransactionsModels } from '../models/transaction_model'
@@ -26,36 +26,56 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
     params.set("sessionToken", user.token)
 
     const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", params)
-    console.log("holdings")
     
-    const result = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", params)
-    const tickerPrices = await get_stock_prices(holdingsModel)
-    console.log("prices")
-    console.log(tickerPrices)
-    console.log(result)
+    const portfolioTransactions = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", params)
+    const tickerPrices: Map<string, number> = await get_stock_prices(holdingsModel)
 
-    const holdingviews = new Map<string, HoldingView>()
-
-    for (var i = 0; i < holdingsModel.holdings.length; i++){
-        var view = holdingviews.get(holdingsModel.holdings[i].ticker)
+    const transactions = new Map<string, ViewPortfolioTransactionsModel[]>()
+    for (var i = 0; i < portfolioTransactions.holdings.length; i++){
+        const transaction: ViewPortfolioTransactionsModel = portfolioTransactions.holdings[i]
+        let list = transactions.get(transaction.ticker)
         
-        if (view == undefined){
-            const tickerPrice: number | undefined = tickerPrices.get(holdingsModel.holdings[i].ticker)
-            if (tickerPrice == undefined)
-                continue
-
-            view = new HoldingView(holdingsModel.holdings[i].holdingID, holdingsModel.holdings[i].ticker, holdingsModel.holdings[i].amount, holdingsModel.holdings[i].sharePrice, holdingsModel.holdings[i].totalPrice, tickerPrice, portfolio.id)
-            holdingviews.set(holdingsModel.holdings[i].ticker, view)
+        if (list == undefined){
+            list = []
+            transactions.set(transaction.ticker, list)
         }
         else {
-            view.shares += holdingsModel.holdings[i].amount
-            view.totalPrice += holdingsModel.holdings[i].totalPrice
-            view.avgPrice = (view.avgPrice * view.shares + holdingsModel.holdings[i].sharePrice * holdingsModel.holdings[i].amount) / (view.shares + holdingsModel.holdings[i].amount)
+            list.push(transaction)
         }
     }
 
-    return Array.from(holdingviews.values())
-}
+    const holdingviews: HoldingView[] = [] 
+    for (var i = 0; i < holdingsModel.holdings.length; i++){
+        const holding: ViewPortfolioTransactionsModel = holdingsModel.holdings[i]
+        
+        let shares: number = 0
+        let avgPrice: number = 0
+        let totalPrice: number = 0
+        let currentPrice: number = 0
+        
+        const stockPrice = tickerPrices.get(holding.ticker)
+        if (stockPrice != undefined)
+        {
+            currentPrice = stockPrice
+        }
+
+        const stockTransactions = transactions.get(holding.ticker)
+        if (stockTransactions != undefined){
+            for (let j = 0; j < stockTransactions.length; j++){
+                const transaction = stockTransactions[j]
+                shares += transaction.amount
+                totalPrice += transaction.totalPrice
+                avgPrice = (avgPrice * shares + transaction.sharePrice * transaction.amount) / (shares + transaction.amount)
+            }
+        }
+
+        const holdingview: HoldingView = new HoldingView(holding.holding_id, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.id)
+        holdingviews.push(holdingview)
+    }
+    console.log("return")
+    console.log(holdingviews)
+    return holdingviews
+}   
 
 export async function get_stock_prices(transactions: ViewPortfolioTransactionsModels) : Promise<Map<string, number>> {
     if (transactions == null || transactions.holdings.length == 0)

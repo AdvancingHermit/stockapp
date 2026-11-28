@@ -25,8 +25,8 @@ export class ViewPortfolioTransactionsModels {
 }
 
 export class ViewPortfolioTransactionsModel {
-    transactionID: number
-    holdingID: number
+    transaction_id: number
+    holding_id: number
     ticker: string
     name: string
     sharePrice: number
@@ -35,9 +35,9 @@ export class ViewPortfolioTransactionsModel {
     transactionType: number
     transactionDate: number
 
-  constructor(transactionID: number, holdingID: number, ticker: string, name: string, sharePrice: number, amount: number, totalPrice: number, transactionType: number, transactionDate: string) {
-    this.transactionID = transactionID
-    this.holdingID = holdingID
+  constructor(transaction_id: number, holding_id: number, ticker: string, name: string, sharePrice: number, amount: number, totalPrice: number, transactionType: number, transactionDate: string) {
+    this.transaction_id = transaction_id
+    this.holding_id = holding_id
     this.ticker = ticker
     this.name = name
     this.sharePrice = sharePrice
