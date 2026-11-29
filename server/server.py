@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 import secrets, hashlib
@@ -49,14 +50,9 @@ async def create_item(user: user_model.User):
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
 
-    print(user)
-    print(user.username, user.password)
-
     try:
         with get_connection() as connection:
             with connection.cursor() as cursor:
-                print(user)
-                
                 user_id_var = cursor.var(oracledb.NUMBER)
 
                 cursor.execute(load_user_sql("create_user"), {
@@ -73,8 +69,7 @@ async def create_item(user: user_model.User):
                 })
 
                 connection.commit()
-        print({"user_id": user_id, "username": user.username, "token": token})
-        return {"user_id": user_id, "username": user.username, "token": token}
+        return {"userId": user_id, "username": user.username, "token": token}
     except IntegrityError as e:
         if "ORA-00001" in str(e):
             return JSONResponse(status_code=400, content={"error": "Username already exists"})
@@ -90,7 +85,6 @@ async def create_item(portfolio: portfolio_model.Portfolio, sessionToken: str):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            print(portfolio)
             cursor.execute(load_stock_sql("create_portfolio"), 
                            {"userID": portfolio.userID, "portfolioName": portfolio.portfolioName})
             connection.commit()
@@ -100,8 +94,6 @@ async def create_item(portfolio: portfolio_model.Portfolio, sessionToken: str):
 async def create_item(holding: holding_model.Holding, sessionToken: str):
     if not validate_portfolio(holding.portfolioID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-    print("YO")
-    print(holding)
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(load_stock_sql("get_stock_from_ticker"), 
@@ -124,14 +116,14 @@ async def create_item(holding: holding_model.Holding, sessionToken: str):
 
 @app.post("/createTransaction/")
 async def create_item(transaction: transaction_model.Transaction, sessionToken: str):
-    if not validate_stock(transaction.stockID, sessionToken):
+    if not validate_stock(transaction.holdingID, sessionToken):
         return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     print(transaction)
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            print(transaction)
+            transaction_date = datetime.fromtimestamp(transaction.transactionDate / 1000, tz=timezone.utc)
             cursor.execute(load_stock_sql("create_transaction"), 
-                           {"stockID": transaction.stockID, "sharePrice": transaction.sharePrice, "amount": transaction.amount, "totalPrice": transaction.totalPrice, "transactionType": transaction.transactionType, "transactionDate": transaction.transactionDate})
+                           {"holdingID": transaction.holdingID, "sharePrice": transaction.sharePrice, "amount": transaction.amount, "totalPrice": transaction.totalPrice, "transactionType": transaction.transactionType, "transactionDate": transaction_date})
             connection.commit()
     return transaction
 
@@ -160,8 +152,7 @@ async def read_item(username: str, password: str):
             })
 
             connection.commit()
-
-            return stringsToJSON(["user_id", "session_token"], [str(user_id), new_session_token])
+            return stringsToJSON(["userId", "sessionToken"], [str(user_id), new_session_token])
 
 @app.get("/getPortfolios/")
 async def read_item(userID: int, sessionToken: str):
@@ -186,10 +177,8 @@ async def read_item(portfolioID: int, sessionToken: str):
             cursor.execute(load_stock_sql("get_portfolio_holdings"), 
                           {"portfolioID": portfolioID})
             res = cursor.fetchall() 
-    COLUMNS = ["holding_id", "stock_id", "ticker", "name"]
+    COLUMNS = ["holdingId", "stockId", "ticker", "name"]
     list_ob = [dict(zip(COLUMNS, row)) for row in res]
-    print(list_ob)
-    print({"holdings": list_ob})
     return {"holdings": list_ob}
         
 @app.get("/getTransactions/{holdingID}")
@@ -201,7 +190,7 @@ async def read_item(holdingID: int, sessionToken: str):
             cursor.execute(load_stock_sql("get_holdings_transactions"), 
                         {"holdingID": holdingID})
             res = cursor.fetchall()
-            df = pd.DataFrame(data=res, columns=['TRANSACTION_ID', 'SHARE_PRICE', 'AMOUNT', 'TOTAL_PRICE', 'TRANSACTION_TYPE', 'TRANSACTION_DATE'])
+            df = pd.DataFrame(data=res, columns=['transactionId', 'sharePrice', 'amount', 'totalPrice', 'transactionType', 'transactionDate'])
     return df.to_json(index=False)
 
 
@@ -217,8 +206,6 @@ async def get_portfolio_transactions(portfolioID: int, sessionToken: str):
 
             rows = cursor.fetchall()
             
-    COLUMNS = ["transaction_id", "name", "ticker", "share_price", "amount", "total_price", "transaction_type", "transaction_date"]
+    COLUMNS = ["transactionId", "holdingId", "ticker", "name", "sharePrice", "amount", "totalPrice", "transactionType", "transactionDate"]
     list_ob = [dict(zip(COLUMNS, row)) for row in rows]
-    print(list_ob)
-    print({"holdings": list_ob})
     return {"holdings": list_ob}

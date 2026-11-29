@@ -26,17 +26,16 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
     params.set("sessionToken", user.token)
 
     const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", params)
-    
     const portfolioTransactions = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", params)
-    const tickerPrices: Map<string, number> = await get_stock_prices(holdingsModel)
 
+    const tickerPrices: Map<string, number> = await get_stock_prices(holdingsModel)
     const transactions = new Map<string, ViewPortfolioTransactionsModel[]>()
     for (var i = 0; i < portfolioTransactions.holdings.length; i++){
         const transaction: ViewPortfolioTransactionsModel = portfolioTransactions.holdings[i]
         let list = transactions.get(transaction.ticker)
         
         if (list == undefined){
-            list = []
+            list = [transaction]
             transactions.set(transaction.ticker, list)
         }
         else {
@@ -69,7 +68,7 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
             }
         }
 
-        const holdingview: HoldingView = new HoldingView(holding.holding_id, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.id)
+        const holdingview: HoldingView = new HoldingView(holding.holdingId, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.id)
         holdingviews.push(holdingview)
     }
     console.log("return")
@@ -118,6 +117,7 @@ export async function get_stock_prices(transactions: ViewPortfolioTransactionsMo
             latestTickerPrice.set(ticker, latestPrice)
     }
 
+    console.log("stock prices")
     console.log(result)
     return latestTickerPrice
 }

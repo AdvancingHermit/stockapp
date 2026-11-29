@@ -2,10 +2,9 @@ import { useEffect, useState } from "react"
 import { HoldingView } from '../models/holding_view_model'
 import { useUser } from '../controllers/global_controller'
 import { PortfolioViewModel } from '../models/portfolio_model'
-import { get_holdings_from_portfolio, create_holding } from '../controllers/holdings_controller'
+import { get_holdings_from_portfolio } from '../controllers/holdings_controller'
 import HoldingComponent from './holding_component'
 import AddHoldingComponent from './add_holding_component'
-import { CreateHoldingModel } from "../models/holding_model"
 
 type Props = {
   portfolio: PortfolioViewModel | null
@@ -34,16 +33,12 @@ export default function PortfolioComponent({ portfolio }: Props) {
 
   if (portfolio == null || user == null) return <p>No portfolios yet.</p>
 
-  async function handleAdd(ticker: string) {
+  async function refreshHoldings() {
     if (portfolio == null || user == null)
       return
-    const holdingToCreate = new CreateHoldingModel(portfolio.id, ticker)
-    await create_holding(holdingToCreate, user)
     const data = await get_holdings_from_portfolio(user, portfolio)
-    if (data != null) 
+    if (data != null)
       setHoldings(data)
-    setAdding(false)
-
   }
 
   return (
@@ -55,12 +50,21 @@ export default function PortfolioComponent({ portfolio }: Props) {
       {expanded && (
         loading ? <p>Loading…</p> : (
           <>
-            {adding
-              ? <AddHoldingComponent onAdd={handleAdd} onCancel={() => setAdding(false)} />
-              : <button onClick={() => setAdding(true)}>Add Holding</button>}
+            <button onClick={() => setAdding(true)}>Add Holding</button>
+            {adding && (
+              <AddHoldingComponent
+                portfolioId={portfolio.id}
+                onClose={() => setAdding(false)}
+                onAdded={() => { refreshHoldings().catch(console.error) }}
+              />
+            )}
             <ul>
               {holdings.map(holding => (
-                <HoldingComponent key={holding.holdingID} holding={holding} />
+                <HoldingComponent
+                  key={holding.holdingID}
+                  holding={holding}
+                  onChanged={() => { refreshHoldings().catch(console.error) }}
+                />
               ))}
             </ul>
           </>

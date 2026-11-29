@@ -42,7 +42,7 @@ function Portfolio() {
         onChange={e => setportfolioName(e.target.value)}
       />
 
-      <button type="submit">Login</button>
+      <button type="submit">Create Portfolio</button>
     </form>
 
     <PortfolioList portfolios={portfolios} />

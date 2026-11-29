@@ -1,3 +1,8 @@
+export const TransactionType = {
+    Buy: 1,
+    Sell: 2,
+} as const
+
 export class CreateTransactionModel {
     holdingID: number
     sharePrice: number
@@ -25,8 +30,8 @@ export class ViewPortfolioTransactionsModels {
 }
 
 export class ViewPortfolioTransactionsModel {
-    transaction_id: number
-    holding_id: number
+    transactionId: number
+    holdingId: number
     ticker: string
     name: string
     sharePrice: number
@@ -35,9 +40,9 @@ export class ViewPortfolioTransactionsModel {
     transactionType: number
     transactionDate: number
 
-  constructor(transaction_id: number, holding_id: number, ticker: string, name: string, sharePrice: number, amount: number, totalPrice: number, transactionType: number, transactionDate: string) {
-    this.transaction_id = transaction_id
-    this.holding_id = holding_id
+  constructor(transactionId: number, holdingId: number, ticker: string, name: string, sharePrice: number, amount: number, totalPrice: number, transactionType: number, transactionDate: string) {
+    this.transactionId = transactionId
+    this.holdingId = holdingId
     this.ticker = ticker
     this.name = name
     this.sharePrice = sharePrice

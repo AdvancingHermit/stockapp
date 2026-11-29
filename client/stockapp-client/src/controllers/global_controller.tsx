@@ -23,7 +23,7 @@ export function useUser() {
   if (!ctx) 
     throw new Error("useUser must be used inside UserProvider")
 
-  console.log("set user")
+  console.log("get user")
   console.log(ctx)
   return ctx
 }
