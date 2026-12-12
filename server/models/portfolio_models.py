@@ -2,6 +2,6 @@ from pydantic import BaseModel
 from typing import Optional
 
 class Portfolio(BaseModel):
-    portfolioID: Optional[float] = None
-    portfolioName: str
-    userID: float
+    portfolio_id: Optional[float] = None
+    portfolio_name: str
+    user_id: float

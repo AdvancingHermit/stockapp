@@ -17,7 +17,6 @@ from sql.stock.stock_queries import load_stock_sql
 from sql.user.user_queries import load_user_sql
 from sql.auth.auth_queries import load_auth_sql
 from validation import *
-from helpers import stringsToJSON
 
 from contextlib import asynccontextmanager
 from connect_database import pool
@@ -47,8 +46,7 @@ async def read_item(tickers: str = Query(..., description='Comma-separated list 
 async def create_item(user: user_models.UserIn) -> user_models.UserOut:
     hashed_password = bcrypt.hashpw(user.password.encode('utf-8'), bcrypt.gensalt())
     hashed_password_str = hashed_password.decode('utf-8') 
-    token = secrets.token_urlsafe(32)
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    token = str(uuid.uuid4())
 
     try:
         with get_connection() as connection:
@@ -64,7 +62,7 @@ async def create_item(user: user_models.UserIn) -> user_models.UserOut:
                 user_id = int(user_id_var.getvalue()[0])
 
                 cursor.execute(load_auth_sql("create_usersession"), {
-                    "session_token": token_hash,
+                    "session_token": token,
                     "user_id": user_id
                 })
 
@@ -81,11 +79,11 @@ async def create_item(user: user_models.UserIn) -> user_models.UserOut:
 async def create_item(portfolio: portfolio_models.Portfolio, session_token: str):
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            if not auth_user_session_token(cursor, portfolio.userID, session_token):
+            if not auth_user_session_token(cursor, portfolio.user_id, session_token):
                 return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             
             cursor.execute(load_stock_sql("create_portfolio"), 
-                           {"userID": portfolio.userID, "portfolioName": portfolio.portfolioName})
+                           {"userID": portfolio.user_id, "portfolioName": portfolio.portfolio_name})
             connection.commit()
     return portfolio
     
@@ -93,7 +91,7 @@ async def create_item(portfolio: portfolio_models.Portfolio, session_token: str)
 async def create_item(holding: holding_models.HoldingIn, session_token: str):
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            if not auth_portfolio_session_token(cursor, holding.portfolioID, session_token):
+            if not auth_portfolio_session_token(cursor, holding.portfolio_id, session_token):
                 return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             cursor.execute(load_stock_sql("get_stock_from_ticker"), 
                            {"ticker": holding.ticker})
@@ -109,7 +107,7 @@ async def create_item(holding: holding_models.HoldingIn, session_token: str):
                 stock_id = row[0]
 
             cursor.execute(load_stock_sql("create_holding"),
-                           {"portfolioID": holding.portfolioID, "stockID": stock_id})
+                           {"portfolioID": holding.portfolio_id, "stockID": stock_id})
             connection.commit()
     return holding
 
@@ -118,12 +116,12 @@ async def create_item(transaction: transaction_models.TransactionIn, session_tok
     print(transaction)
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            if not auth_holding_session_token(cursor, transaction.holdingID, session_token):
+            if not auth_holding_session_token(cursor, transaction.holding_id, session_token):
                 return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             
-            transaction_date = datetime.fromtimestamp(transaction.transactionDate / 1000, tz=timezone.utc)
+            transaction_date = datetime.fromtimestamp(transaction.transaction_date / 1000, tz=timezone.utc)
             cursor.execute(load_stock_sql("create_transaction"), 
-                           {"holdingID": transaction.holdingID, "sharePrice": transaction.sharePrice, "amount": transaction.amount, "totalPrice": transaction.totalPrice, "transactionType": transaction.transactionType, "transactionDate": transaction_date})
+                           {"holdingID": transaction.holding_id, "sharePrice": transaction.share_price, "amount": transaction.amount, "totalPrice": transaction.total_price, "transactionType": transaction.transaction_type, "transactionDate": transaction_date})
             connection.commit()
     return transaction
 

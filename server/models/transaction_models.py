@@ -3,12 +3,12 @@ from typing import Optional
 from datetime import datetime
 
 class TransactionIn(BaseModel):
-    holdingID: float
-    sharePrice: float
+    holding_id: float
+    share_price: float
     amount: float
-    totalPrice: float
-    transactionType: float
-    transactionDate: float
+    total_price: float
+    transaction_type: float
+    transaction_date: float
 
 class TransactionOut(BaseModel):
     transaction_id: float
