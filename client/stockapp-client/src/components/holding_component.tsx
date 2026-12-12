@@ -15,12 +15,12 @@ export default function HoldingComponent({ holding, onChanged }: Prop) {
 
   return (
     <div>
-        <p>{holding.ticker}, {holding.currentPrice.toFixed(2)}</p>
-        <p>{holding.shares}, {holding.avgPrice.toFixed(2)}, {holding.totalPrice.toFixed(2)}</p>
+        <p>{holding.ticker}, {holding.current_price.toFixed(2)}</p>
+        <p>{holding.shares}, {holding.avg_price.toFixed(2)}, {holding.total_price.toFixed(2)}</p>
         <button onClick={() => setAdding(true)}>Add Transaction</button>
         {adding && (
           <AddTransactionComponent
-            holdingId={holding.holdingID}
+            holdingId={holding.holding_id}
             onClose={() => setAdding(false)}
             onAdded={onChanged}
           />

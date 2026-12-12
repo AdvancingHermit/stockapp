@@ -1,10 +1,10 @@
 export class Stock {
-    stockID: number
+    id: number
     ticker: string
     name?: string
 
-  constructor(stockID: number, ticker: string, name?: string) {
-    this.stockID = stockID
+  constructor(stock_id: number, ticker: string, name?: string) {
+    this.id = stock_id
     this.ticker = ticker
     this.name = name
   }

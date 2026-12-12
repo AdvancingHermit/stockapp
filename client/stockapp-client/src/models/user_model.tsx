@@ -9,17 +9,17 @@ export class UserRegisterModel {
 }
 
 export class UserLoggedInModel {
-    readonly userId: number
+    readonly user_id: number
     username: string
-    sessionToken: string
+    session_token: string
 
-  constructor(userId: number, username: string, sessionToken: string) {
-    this.userId = userId
+  constructor(user_id: number, username: string, session_token: string) {
+    this.user_id = user_id
     this.username = username
-    this.sessionToken = sessionToken
+    this.session_token = session_token
   }
 
   get id(): number {
-    return this.userId
+    return this.user_id
   }
 }

@@ -11,19 +11,19 @@ export async function create_holding(holding: CreateHoldingModel, user: UserLogg
 
     const jsonBody: string = JSON.stringify(holding)
     const params: Params = new Params()
-    params.set("sessionToken", user.sessionToken)
+    params.set("session_token", user.session_token)
 
     const result = await send_post_request("createHolding/", jsonBody, params)
     console.log(result)
 }
 
 export async function get_holdings_from_portfolio(user: UserLoggedInModel, portfolio: PortfolioViewModel) : Promise<HoldingView[] | null> {
-    if (user.sessionToken == "" || portfolio.id == null)
+    if (user.session_token == "" || portfolio.id == null)
         return null
 
     const params: Params = new Params()
-    params.set("portfolioID", portfolio.id)
-    params.set("sessionToken", user.sessionToken)
+    params.set("portfolio_id", portfolio.id)
+    params.set("session_token", user.session_token)
 
     const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", params)
     const portfolioTransactions = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", params)
@@ -63,12 +63,12 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
             for (let j = 0; j < stockTransactions.length; j++){
                 const transaction = stockTransactions[j]
                 shares += transaction.amount
-                totalPrice += transaction.totalPrice
-                avgPrice = (avgPrice * shares + transaction.sharePrice * transaction.amount) / (shares + transaction.amount)
+                totalPrice += transaction.total_price
+                avgPrice = (avgPrice * shares + transaction.share_price * transaction.amount) / (shares + transaction.amount)
             }
         }
 
-        const holdingview: HoldingView = new HoldingView(holding.holdingId, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.id)
+        const holdingview: HoldingView = new HoldingView(holding.holding_id, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.id)
         holdingviews.push(holdingview)
     }
     console.log("return")

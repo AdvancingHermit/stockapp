@@ -61,7 +61,7 @@ export default function PortfolioComponent({ portfolio }: Props) {
             <ul>
               {holdings.map(holding => (
                 <HoldingComponent
-                  key={holding.holdingID}
+                  key={holding.holding_id}
                   holding={holding}
                   onChanged={() => { refreshHoldings().catch(console.error) }}
                 />

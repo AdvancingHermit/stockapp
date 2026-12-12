@@ -4,20 +4,20 @@ export const TransactionType = {
 } as const
 
 export class CreateTransactionModel {
-    holdingID: number
-    sharePrice: number
+    holding_id: number
+    share_price: number
     amount: number
-    totalPrice: number
-    transactionType: number
-    transactionDate: number
+    total_price: number
+    transaction_type: number
+    transaction_date: number
 
-  constructor(holdingID: number, sharePrice: number, amount: number, totalPrice: number, transactionType: number, transactionDate: string) {
-    this.holdingID = holdingID
-    this.sharePrice = sharePrice
+  constructor(holding_id: number, share_price: number, amount: number, total_price: number, transaction_type: number, transaction_date: string) {
+    this.holding_id = holding_id
+    this.share_price = share_price
     this.amount = amount
-    this.totalPrice = totalPrice
-    this.transactionType = transactionType
-    this.transactionDate = Date.parse(transactionDate)
+    this.total_price = total_price
+    this.transaction_type = transaction_type
+    this.transaction_date = Date.parse(transaction_date)
   }
 }
 
@@ -30,25 +30,25 @@ export class ViewPortfolioTransactionsModels {
 }
 
 export class ViewPortfolioTransactionsModel {
-    transactionId: number
-    holdingId: number
+    transaction_id: number
+    holding_id: number
     ticker: string
     name: string
-    sharePrice: number
+    share_price: number
     amount: number
-    totalPrice: number
-    transactionType: number
-    transactionDate: number
+    total_price: number
+    transaction_type: number
+    transaction_date: number
 
-  constructor(transactionId: number, holdingId: number, ticker: string, name: string, sharePrice: number, amount: number, totalPrice: number, transactionType: number, transactionDate: string) {
-    this.transactionId = transactionId
-    this.holdingId = holdingId
+  constructor(transaction_id: number, holding_id: number, ticker: string, name: string, share_price: number, amount: number, total_price: number, transaction_type: number, transaction_date: string) {
+    this.transaction_id = transaction_id
+    this.holding_id = holding_id
     this.ticker = ticker
     this.name = name
-    this.sharePrice = sharePrice
+    this.share_price = share_price
     this.amount = amount
-    this.totalPrice = totalPrice
-    this.transactionType = transactionType
-    this.transactionDate = Date.parse(transactionDate)
+    this.total_price = total_price
+    this.transaction_type = transaction_type
+    this.transaction_date = Date.parse(transaction_date)
   }
 }

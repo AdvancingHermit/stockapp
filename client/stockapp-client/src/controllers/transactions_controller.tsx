@@ -8,7 +8,7 @@ export async function create_transaction(transaction: CreateTransactionModel, us
 
     const jsonBody: string = JSON.stringify(transaction)
     const params: Params = new Params()
-    params.set("sessionToken", user.token)
+    params.set("session_token", user.session_token)
 
     const result = await send_post_request("createTransaction/", jsonBody, params)
     console.log(result)

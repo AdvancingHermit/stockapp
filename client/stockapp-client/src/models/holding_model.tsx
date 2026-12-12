@@ -1,9 +1,9 @@
 export class CreateHoldingModel {
-    portfolioID: number
+    portfolio_id: number
     ticker: string
 
-  constructor(portfolioID: number, ticker: string) {
-    this.portfolioID = portfolioID
+  constructor(portfolio_id: number, ticker: string) {
+    this.portfolio_id = portfolio_id
     this.ticker = ticker
   }
 }

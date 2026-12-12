@@ -1,10 +1,10 @@
 export class CreatePortfolioModel {
-    portfolioName: string
-    userID: number
+    portfolio_name: string
+    user_id: number
 
-  constructor(name: string, userID: number) {
-    this.portfolioName = name
-    this.userID = userID
+  constructor(portfolio_name: string, user_id: number) {
+    this.portfolio_name = portfolio_name
+    this.user_id = user_id
   }
 }
 
@@ -12,8 +12,8 @@ export class PortfolioViewModel {
     id: number
     name: string
 
-  constructor(id: number, name: string) {
-    this.id = id
-    this.name = name
+  constructor(portfolio_id: number, portfolio_name: string) {
+    this.id = portfolio_id
+    this.name = portfolio_name
   }
 }

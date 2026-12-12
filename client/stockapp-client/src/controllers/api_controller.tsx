@@ -16,7 +16,7 @@ function create_url_formatted_params(params: Params) : string {
     return url_string
 }
 
-export async function send_get_request<T>(endpoint: string, params: Params) : Promise<T> {
+export async function send_get_request<T>(endpoint: string, params: Params = new Params()) : Promise<T> {
     const url: string = baseUrl + endpoint + create_url_formatted_params(params)
     console.log(url)
 
@@ -35,20 +35,17 @@ export async function send_get_request<T>(endpoint: string, params: Params) : Pr
     return (typeof data === "string" ? JSON.parse(data) : data) as T
 }
 
-export async function send_post_request(endpoint: string, jsonBody: string, params: Params = new Params()) : Promise<any> {
+export async function send_post_request<T>(endpoint: string, jsonBody: string, params: Params = new Params()) : Promise<T> {
     const url: string = baseUrl + endpoint + create_url_formatted_params(params)
     console.log(url)
 
-    fetch(url,{
+    const response = await fetch(url, {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: jsonBody
     })
-    .then(response => response.json())
-    .then(result => {
-        console.log("Success", result)
-        return result
-    })
 
-    return null
+    const result = await response.json()
+    console.log("Success", result)
+    return result as T
 }

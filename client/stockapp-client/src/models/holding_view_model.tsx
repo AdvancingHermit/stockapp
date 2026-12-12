@@ -1,19 +1,19 @@
 export class HoldingView {
-    holdingID: number
+    holding_id: number
     ticker: string
     shares: number
-    avgPrice: number
-    totalPrice: number
-    currentPrice: number
-    portfolioID: number
+    avg_price: number
+    total_price: number
+    current_price: number
+    portfolio_id: number
 
-  constructor(holdingID: number, ticker: string, shares: number, avgPrice: number, totalPrice: number, currentPrice: number, portfolioID: number) {
-    this.holdingID = holdingID
+  constructor(holding_id: number, ticker: string, shares: number, avg_price: number, total_price: number, current_price: number, portfolio_id: number) {
+    this.holding_id = holding_id
     this.ticker = ticker
     this.shares = shares
-    this.avgPrice = avgPrice
-    this.totalPrice = totalPrice
-    this.currentPrice = currentPrice
-    this.portfolioID = portfolioID
+    this.avg_price = avg_price
+    this.total_price = total_price
+    this.current_price = current_price
+    this.portfolio_id = portfolio_id
   }
 }
