@@ -1,0 +1,3 @@
+SELECT 1
+FROM USERSESSIONS s
+WHERE s.USER_ID = :user_id AND s.SESSION_TOKEN = :session_token

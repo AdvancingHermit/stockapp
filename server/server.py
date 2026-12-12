@@ -79,12 +79,11 @@ async def create_item(user: user_model.User):
 
 @app.post("/createPortfolio/")
 async def create_item(portfolio: portfolio_model.Portfolio, sessionToken: str):
-    print(portfolio)
-    print(sessionToken)
-    if not validate_token(portfolio.userID, sessionToken):
-        return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
+            if not auth_user_session_token(cursor, portfolio.userID, sessionToken):
+                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
+            
             cursor.execute(load_stock_sql("create_portfolio"), 
                            {"userID": portfolio.userID, "portfolioName": portfolio.portfolioName})
             connection.commit()
@@ -92,10 +91,10 @@ async def create_item(portfolio: portfolio_model.Portfolio, sessionToken: str):
     
 @app.post("/createHolding/")
 async def create_item(holding: holding_model.Holding, sessionToken: str):
-    if not validate_portfolio(holding.portfolioID, sessionToken):
-        return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
+            if not auth_portfolio_session_token(cursor, holding.portfolioID, sessionToken):
+                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             cursor.execute(load_stock_sql("get_stock_from_ticker"), 
                            {"ticker": holding.ticker})
             row  = cursor.fetchone()
@@ -116,11 +115,12 @@ async def create_item(holding: holding_model.Holding, sessionToken: str):
 
 @app.post("/createTransaction/")
 async def create_item(transaction: transaction_model.Transaction, sessionToken: str):
-    if not validate_stock(transaction.holdingID, sessionToken):
-        return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     print(transaction)
     with get_connection() as connection:
         with connection.cursor() as cursor:
+            if not auth_holding_session_token(cursor, transaction.holdingID, sessionToken):
+                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
+            
             transaction_date = datetime.fromtimestamp(transaction.transactionDate / 1000, tz=timezone.utc)
             cursor.execute(load_stock_sql("create_transaction"), 
                            {"holdingID": transaction.holdingID, "sharePrice": transaction.sharePrice, "amount": transaction.amount, "totalPrice": transaction.totalPrice, "transactionType": transaction.transactionType, "transactionDate": transaction_date})
@@ -156,10 +156,10 @@ async def read_item(username: str, password: str):
 
 @app.get("/getPortfolios/")
 async def read_item(userID: int, sessionToken: str):
-    if not validate_token(userID, sessionToken):
-        return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
+            if not auth_user_session_token(cursor, userID, sessionToken):
+                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             cursor.execute(load_stock_sql("get_user_portfolios"), 
                         {"userID": userID})
             res = cursor.fetchall()
@@ -169,11 +169,10 @@ async def read_item(userID: int, sessionToken: str):
 
 @app.get("/getHoldings/")
 async def read_item(portfolioID: int, sessionToken: str):
-    print("Made it jojo")
-    if not validate_portfolio(portfolioID, sessionToken):
-        return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
+            if not auth_portfolio_session_token(cursor, portfolioID, sessionToken):
+                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             cursor.execute(load_stock_sql("get_portfolio_holdings"), 
                           {"portfolioID": portfolioID})
             res = cursor.fetchall() 
@@ -181,12 +180,12 @@ async def read_item(portfolioID: int, sessionToken: str):
     list_ob = [dict(zip(COLUMNS, row)) for row in res]
     return {"holdings": list_ob}
         
-@app.get("/getTransactions/{holdingID}")
+@app.get("/getTransactions/")
 async def read_item(holdingID: int, sessionToken: str):
-    if not validate_stock(holdingID, sessionToken):
-        return JSONResponse(status_code=400, content={"error": "Wrong Token"})
     with get_connection() as connection:
         with connection.cursor() as cursor:
+            if not auth_holding_session_token(cursor, holdingID, sessionToken):
+                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             cursor.execute(load_stock_sql("get_holdings_transactions"), 
                         {"holdingID": holdingID})
             res = cursor.fetchall()
@@ -196,11 +195,10 @@ async def read_item(holdingID: int, sessionToken: str):
 
 @app.get("/getPortfolioTransactions/")
 async def get_portfolio_transactions(portfolioID: int, sessionToken: str):
-    if not validate_portfolio(portfolioID, sessionToken):
-        return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-
     with get_connection() as connection:
         with connection.cursor() as cursor:
+            if not auth_portfolio_session_token(cursor, portfolioID, sessionToken):
+                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             cursor.execute(load_stock_sql("get_portfolio_transactions"), 
                            {"portfolioID": portfolioID})
 

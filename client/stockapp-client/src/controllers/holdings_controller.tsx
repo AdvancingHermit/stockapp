@@ -11,19 +11,19 @@ export async function create_holding(holding: CreateHoldingModel, user: UserLogg
 
     const jsonBody: string = JSON.stringify(holding)
     const params: Params = new Params()
-    params.set("sessionToken", user.token)
+    params.set("sessionToken", user.sessionToken)
 
     const result = await send_post_request("createHolding/", jsonBody, params)
     console.log(result)
 }
 
 export async function get_holdings_from_portfolio(user: UserLoggedInModel, portfolio: PortfolioViewModel) : Promise<HoldingView[] | null> {
-    if (user.token == "" || portfolio.id == null)
+    if (user.sessionToken == "" || portfolio.id == null)
         return null
 
     const params: Params = new Params()
     params.set("portfolioID", portfolio.id)
-    params.set("sessionToken", user.token)
+    params.set("sessionToken", user.sessionToken)
 
     const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", params)
     const portfolioTransactions = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", params)
