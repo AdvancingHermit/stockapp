@@ -12,7 +12,7 @@ export default function PortfolioList({ portfolios }: Props) {
   return (
     <ul>
       {portfolios.portfolios.map(portfolio => (
-        <PortfolioComponent key={portfolio.id} portfolio={portfolio} />
+        <PortfolioComponent key={portfolio.portfolio_id} portfolio={portfolio} />
       ))}
     </ul>
   )

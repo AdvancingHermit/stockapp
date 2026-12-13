@@ -44,7 +44,7 @@ export default function PortfolioComponent({ portfolio }: Props) {
   return (
     <div>
       <button onClick={() => setExpanded(e => !e)} aria-expanded={expanded}>
-        {expanded ? "▾" : "▸"} {portfolio.name}
+        {expanded ? "▾" : "▸"} {portfolio.portfolio_name}
       </button>
 
       {expanded && (
@@ -53,7 +53,7 @@ export default function PortfolioComponent({ portfolio }: Props) {
             <button onClick={() => setAdding(true)}>Add Holding</button>
             {adding && (
               <AddHoldingComponent
-                portfolioId={portfolio.id}
+                portfolioId={portfolio.portfolio_id}
                 onClose={() => setAdding(false)}
                 onAdded={() => { refreshHoldings().catch(console.error) }}
               />

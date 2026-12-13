@@ -17,11 +17,11 @@ export class PortfolioViewModels {
 }
 
 export class PortfolioViewModel {
-    id: number
-    name: string
+    portfolio_id: number
+    portfolio_name: string
 
   constructor(portfolio_id: number, portfolio_name: string) {
-    this.id = portfolio_id
-    this.name = portfolio_name
+    this.portfolio_id = portfolio_id
+    this.portfolio_name = portfolio_name
   }
 }

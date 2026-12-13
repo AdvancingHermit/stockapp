@@ -18,11 +18,11 @@ export async function create_holding(holding: CreateHoldingModel, user: UserLogg
 }
 
 export async function get_holdings_from_portfolio(user: UserLoggedInModel, portfolio: PortfolioViewModel) : Promise<HoldingView[] | null> {
-    if (user.session_token == "" || portfolio.id == null)
+    if (user.session_token == "" || portfolio.portfolio_id == null)
         return null
 
     const params: Params = new Params()
-    params.set("portfolio_id", portfolio.id)
+    params.set("portfolio_id", portfolio.portfolio_id)
     params.set("session_token", user.session_token)
 
     const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", params)
@@ -68,7 +68,7 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
             }
         }
 
-        const holdingview: HoldingView = new HoldingView(holding.holding_id, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.id)
+        const holdingview: HoldingView = new HoldingView(holding.holding_id, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.portfolio_id)
         holdingviews.push(holdingview)
     }
     console.log("return")
