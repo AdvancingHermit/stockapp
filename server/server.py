@@ -76,7 +76,7 @@ async def create_item(user: user_models.UserIn) -> user_models.UserOut:
     return None 
 
 @app.post("/createPortfolio/")
-async def create_item(portfolio: portfolio_models.Portfolio, session_token: str):
+async def create_item(portfolio: portfolio_models.PortfolioIn, session_token: str):
     with get_connection() as connection:
         with connection.cursor() as cursor:
             if not auth_user_session_token(cursor, portfolio.user_id, session_token):
@@ -154,16 +154,18 @@ async def read_item(user: user_models.UserIn) -> user_models.UserOut:
             return user_models.UserOut(user_id=user_id, username=user.username, session_token=new_session_token)
 
 @app.get("/getPortfolios/")
-async def read_item(user_id: int, session_token: str):
+async def read_item(user_id: int, session_token: str) -> portfolio_models.PortfoliosOut:
     with get_connection() as connection:
         with connection.cursor() as cursor:
             if not auth_user_session_token(cursor, user_id, session_token):
                 return JSONResponse(status_code=400, content={"error": "Wrong Token"})
             cursor.execute(load_stock_sql("get_user_portfolios"), 
                         {"userID": user_id})
-            res = cursor.fetchall()
-            df = pd.DataFrame(data=res, columns=['id', 'name'])
-            return df.to_json(orient="records")
+            rows = cursor.fetchall()
+            portfolios = [
+                portfolio_models.PortfolioOut(portfolio_id=portfolio_id, portfolio_name=portfolio_name) for portfolio_id, portfolio_name in rows
+            ]
+            return portfolio_models.PortfoliosOut(portfolios=portfolios)
     return None
 
 @app.get("/getHoldings/")

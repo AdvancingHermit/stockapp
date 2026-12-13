@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import type { SubmitEvent } from 'react'
 import { create_portfolio, get_portfolios_for_user } from '../controllers/portfolio_controller'
 import { useUser } from '../controllers/global_controller'
-import { CreatePortfolioModel, PortfolioViewModel } from '../models/portfolio_model'
+import { CreatePortfolioModel, PortfolioViewModels } from '../models/portfolio_model'
 import PortfolioList from '../components/portfolio_list_component'
 
 function Portfolio() {
   const { user } = useUser()
   const [portfolioName, setportfolioName] = useState("")
-  const [portfolios, setPortfolios] = useState<PortfolioViewModel[] | null>(null)
+  const [portfolios, setPortfolios] = useState<PortfolioViewModels | null>(null)
 
   useEffect(() => {
     get_portfolios_for_user(user).then(setPortfolios).catch(console.error)

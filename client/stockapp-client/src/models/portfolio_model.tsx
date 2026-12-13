@@ -8,6 +8,14 @@ export class CreatePortfolioModel {
   }
 }
 
+export class PortfolioViewModels {
+    portfolios: PortfolioViewModel[]
+
+  constructor(portfolios: PortfolioViewModel[]) {
+    this.portfolios = portfolios
+  }
+}
+
 export class PortfolioViewModel {
     id: number
     name: string

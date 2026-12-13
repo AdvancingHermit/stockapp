@@ -1,7 +1,12 @@
 from pydantic import BaseModel
-from typing import Optional
 
-class Portfolio(BaseModel):
-    portfolio_id: Optional[float] = None
+class PortfolioIn(BaseModel):
     portfolio_name: str
     user_id: float
+
+class PortfolioOut(BaseModel):
+    portfolio_id: float
+    portfolio_name: str
+
+class PortfoliosOut(BaseModel):
+    portfolios: list[PortfolioOut]

@@ -1,5 +1,5 @@
 import { send_get_request, send_post_request, Params } from './api_controller'
-import { CreatePortfolioModel, PortfolioViewModel } from '../models/portfolio_model'
+import { CreatePortfolioModel, PortfolioViewModels } from '../models/portfolio_model'
 import { UserLoggedInModel } from '../models/user_model'
 
 export async function create_portfolio(portfolio: CreatePortfolioModel, user: UserLoggedInModel | null)  {
@@ -14,18 +14,14 @@ export async function create_portfolio(portfolio: CreatePortfolioModel, user: Us
     console.log(result)
 }
 
-export async function get_portfolios_for_user(user: UserLoggedInModel | null) : Promise<PortfolioViewModel[] | null> {
+export async function get_portfolios_for_user(user: UserLoggedInModel | null) : Promise<PortfolioViewModels | null> {
     if (user == null || user.username == "" || user.session_token == "")
         return null
-
-    console.log("got user")
-    console.log(user)
-    console.log(user.id)
 
     const params: Params = new Params()
     params.set("user_id", user.id)
     params.set("session_token", user.session_token)
 
-    const result = await send_get_request<PortfolioViewModel[]>("getPortfolios/", params)
+    const result = await send_get_request<PortfolioViewModels>("getPortfolios/", params)
     return result
 }
