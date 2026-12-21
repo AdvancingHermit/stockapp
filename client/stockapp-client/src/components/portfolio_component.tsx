@@ -3,6 +3,7 @@ import { HoldingView } from '../models/holding_view_model'
 import { useUser } from '../controllers/global_controller'
 import { PortfolioViewModel } from '../models/portfolio_model'
 import { get_holdings_from_portfolio } from '../controllers/holdings_controller'
+import { Datagrid, DatagridCellType } from './generics/datagrid'
 import HoldingComponent from './holding_component'
 import AddHoldingComponent from './add_holding_component'
 
@@ -58,6 +59,16 @@ export default function PortfolioComponent({ portfolio }: Props) {
                 onAdded={() => { refreshHoldings().catch(console.error) }}
               />
             )}
+
+            <Datagrid key={portfolio.portfolio_id} 
+              items={holdings}
+              columns={[
+                {header: "Ticker", binding: {propertyBinding: "ticker", cellType: DatagridCellType.Text} },
+                {header: "Avg Cost", binding: {propertyBinding: "avg_price", cellType: DatagridCellType.Amount} },
+                {header: "Current Price", binding: {propertyBinding: "current_price", cellType: DatagridCellType.Amount} }
+              ]} >  
+            </Datagrid>
+
             <ul>
               {holdings.map(holding => (
                 <HoldingComponent
