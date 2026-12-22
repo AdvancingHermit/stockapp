@@ -8,7 +8,7 @@ const BUY = TransactionType.Buy
 const SELL = TransactionType.Sell
 
 type AddTransactionProps = {
-  holdingId: number
+  holdingId: number | null
   onClose: () => void
   onAdded?: () => void   // optional: lets the parent refresh after a successful add
 }
@@ -40,6 +40,7 @@ export default function AddTransactionComponent({ holdingId, onClose, onAdded }:
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()                       // stop the page from reloading
+    if (holdingId == null) return setError("No holding")
     if (!(amountNum > 0)) return setError("Enter a number of shares above 0")
     if (!(priceNum > 0)) return setError("Enter a share price above 0")
     if (!date) return setError("Pick a date")

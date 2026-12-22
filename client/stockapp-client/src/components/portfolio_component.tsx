@@ -4,8 +4,8 @@ import { useUser } from '../controllers/global_controller'
 import { PortfolioViewModel } from '../models/portfolio_model'
 import { get_holdings_from_portfolio } from '../controllers/holdings_controller'
 import { Datagrid, DatagridCellType } from './generics/datagrid'
-import HoldingComponent from './holding_component'
 import AddHoldingComponent from './add_holding_component'
+import AddTransactionComponent from './add_transaction_component'
 
 type Props = {
   portfolio: PortfolioViewModel | null
@@ -17,6 +17,8 @@ export default function PortfolioComponent({ portfolio }: Props) {
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [transactionAdding, transactionSetAdding] = useState(false)
+  const [currentHoldingId, setCurrentHoldingId] = useState<number | null>(null)
 
   useEffect(() => {
     if (portfolio == null || user == null) return
@@ -61,26 +63,26 @@ export default function PortfolioComponent({ portfolio }: Props) {
             )}
 
             <Datagrid key={portfolio.portfolio_id} 
-              items={holdings}
+              items={holdings} id={portfolio.portfolio_id}
               columns={[
                 {header: "Ticker", binding: {propertyBinding: "ticker", cellType: DatagridCellType.Text} },
                 {header: "Avg Cost", binding: {propertyBinding: "avg_price", cellType: DatagridCellType.Amount} },
-                {header: "Current Price", binding: {propertyBinding: "current_price", cellType: DatagridCellType.Amount} }
+                {header: "Current Price", binding: {propertyBinding: "current_price", cellType: DatagridCellType.Amount} },
+                {header: "Add Transaction",  binding: {cellType: DatagridCellType.Button, label: "Add", onClick: (holding) => {setCurrentHoldingId(holding.holding_id); transactionSetAdding(true);} }}
               ]} >  
             </Datagrid>
-
-            <ul>
-              {holdings.map(holding => (
-                <HoldingComponent
-                  key={holding.holding_id}
-                  holding={holding}
-                  onChanged={() => { refreshHoldings().catch(console.error) }}
-                />
-              ))}
-            </ul>
           </>
         )
       )}
+
+      {transactionAdding && (
+        <AddTransactionComponent
+          holdingId={currentHoldingId}
+          onClose={() => transactionSetAdding(false)}
+          onAdded={() => null}
+        />
+      )}
+
     </div>
   )
 }

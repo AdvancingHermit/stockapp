@@ -3,43 +3,63 @@
 export const DatagridCellType = {
   Text: "Text",
   Amount: "Amount",
+  Button: "Button"
 } as const;
 export type DatagridCellType = (typeof DatagridCellType)[keyof typeof DatagridCellType];
 
-type DatagridBinding<T> = {
-    propertyBinding: keyof T
-    cellType: DatagridCellType
-}
+export type DatagridBinding<T> =
+  | {
+      cellType: typeof DatagridCellType.Text;
+      propertyBinding: keyof T;
+    }
+  | {
+      cellType: typeof DatagridCellType.Amount;
+      propertyBinding: keyof T;
+    }
+  | {
+      cellType: typeof DatagridCellType.Button;
+      label: string;
+      onClick: (item: T) => void;
+    };
+export type DatagridColumn<T> = {
+  header: string;
+  binding: DatagridBinding<T>;
+};
 
-type DatagridColumn<T> = {
-    header: string
+type DatagridCellProps<T> = {
+    item: T
     binding: DatagridBinding<T>
 }
-
-type DatagridCellProps = {
-    value: unknown
-    cellType: DatagridCellType
-}
-const DatagridCell = ({ value, cellType }: DatagridCellProps) => {
-    switch (cellType){
+const DatagridCell = <T extends object>({ item, binding }: DatagridCellProps<T>) => {
+    switch (binding.cellType){
         case DatagridCellType.Text:
-            return <td style={{textAlign: "left"}} >{String(value)}</td>
+            return <td style={{textAlign: "left"}} >{String(item[binding.propertyBinding] ?? "")}</td>
+
         case DatagridCellType.Amount:
+            const value = item[binding.propertyBinding];
             if (typeof value !== "number")
                 throw new Error("Value isnt a number")
             return <td style={{textAlign: "right"}} >{value.toFixed(2)}</td>
+
+        case DatagridCellType.Button:
+            return (
+                <td>
+                    <button type="button" onClick={() => binding.onClick(item)}> {binding.label}</button>
+                </td>
+            );
     }
 };
 
 type DatagridRowProps<T> = {
     item: T
     bindings: DatagridBinding<T>[]
+    rowNo: number
 }
-const DatagridRow = <T extends object>({ item, bindings }: DatagridRowProps<T>) => {
+const DatagridRow = <T extends object>({ item, bindings, rowNo }: DatagridRowProps<T>) => {
   return (
     <tr>
-        {bindings.map((binding) =>
-            (<DatagridCell key={String(binding)} value={item[binding.propertyBinding] ?? ""} cellType={binding.cellType}/>)
+        {bindings.map((binding, index) =>
+            (<DatagridCell key={"row_" + {rowNo} + "_" + String(index)} item={item} binding={binding}/>)
         )}
     </tr>
   );
@@ -47,19 +67,30 @@ const DatagridRow = <T extends object>({ item, bindings }: DatagridRowProps<T>) 
 
 type DatagridProps<T> = {
     items: T[]
-    columns: DatagridColumn<T>[];
+    columns: DatagridColumn<T>[]
+    id: number
 }
-export const Datagrid = <T extends object>({ items, columns }: DatagridProps<T>) => {
+export const Datagrid = <T extends object>({ items, columns, id }: DatagridProps<T>) => {
     let bindings: DatagridBinding<T>[] = []
+    let headers: string[] = []
     for (let i = 0; i < columns.length; i++){
         bindings.push(columns[i].binding)
+        headers.push(columns[i].header)
     }
 
     return (
-    <table><tbody>
-        {items.map((item, index) => (
-            <DatagridRow key={index} item={item} bindings={bindings} />
+    <table>
+        <thead><tr>
+        {headers.map((header, index) =>(
+            <th id={"portfolio_" + id + "_header_" + index.toString()}>{header}</th>
         ))}
-    </tbody></table>
+        </tr></thead>
+        
+        <tbody>
+        {items.map((item, index) => (
+            <DatagridRow key={index} item={item} bindings={bindings} rowNo={index} />
+        ))}
+        </tbody>
+    </table>
     );
 };
