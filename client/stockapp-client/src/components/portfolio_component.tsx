@@ -16,7 +16,7 @@ export default function PortfolioComponent({ portfolio }: Props) {
   const [holdings, setHoldings] = useState<HoldingView[]>([])
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState(false)
-  const [adding, setAdding] = useState(false)
+  const [holdingAdding, holdingSetAdding] = useState(false)
   const [transactionAdding, transactionSetAdding] = useState(false)
   const [currentHoldingId, setCurrentHoldingId] = useState<number | null>(null)
 
@@ -36,14 +36,6 @@ export default function PortfolioComponent({ portfolio }: Props) {
 
   if (portfolio == null || user == null) return <p>No portfolios yet.</p>
 
-  async function refreshHoldings() {
-    if (portfolio == null || user == null)
-      return
-    const data = await get_holdings_from_portfolio(user, portfolio)
-    if (data != null)
-      setHoldings(data)
-  }
-
   return (
     <div>
       <button onClick={() => setExpanded(e => !e)} aria-expanded={expanded}>
@@ -53,14 +45,8 @@ export default function PortfolioComponent({ portfolio }: Props) {
       {expanded && (
         loading ? <p>Loading…</p> : (
           <>
-            <button onClick={() => setAdding(true)}>Add Holding</button>
-            {adding && (
-              <AddHoldingComponent
-                portfolioId={portfolio.portfolio_id}
-                onClose={() => setAdding(false)}
-                onAdded={() => { refreshHoldings().catch(console.error) }}
-              />
-            )}
+            <button onClick={() => holdingSetAdding(true)}>Add Holding</button>
+            <AddHoldingComponent portfolioId={portfolio.portfolio_id} canShow={[holdingAdding, holdingSetAdding]} />
 
             <Datagrid key={portfolio.portfolio_id} 
               items={holdings} id={portfolio.portfolio_id}
@@ -74,15 +60,11 @@ export default function PortfolioComponent({ portfolio }: Props) {
           </>
         )
       )}
-
-      {transactionAdding && (
-        <AddTransactionComponent
-          holdingId={currentHoldingId}
-          onClose={() => transactionSetAdding(false)}
-          onAdded={() => null}
-        />
-      )}
-
+     
+      <AddTransactionComponent
+        holdingId={currentHoldingId}
+        canShow={[transactionAdding, transactionSetAdding]}
+      />
     </div>
   )
 }
