@@ -8,19 +8,20 @@ export const DatagridCellType = {
 export type DatagridCellType = (typeof DatagridCellType)[keyof typeof DatagridCellType];
 
 export type DatagridBinding<T> =
-  | {
+    {
       cellType: typeof DatagridCellType.Text;
       propertyBinding: keyof T;
-    }
-  | {
+    } | 
+    {
       cellType: typeof DatagridCellType.Amount;
       propertyBinding: keyof T;
-    }
-  | {
+    } | 
+    {
       cellType: typeof DatagridCellType.Button;
       label: string;
       onClick: (item: T) => void;
-    };
+    }
+    
 export type DatagridColumn<T> = {
   header: string;
   binding: DatagridBinding<T>;
@@ -42,11 +43,7 @@ const DatagridCell = <T extends object>({ item, binding }: DatagridCellProps<T>)
             return <td style={{textAlign: "right"}} >{value.toFixed(2)}</td>
 
         case DatagridCellType.Button:
-            return (
-                <td>
-                    <button type="button" onClick={() => binding.onClick(item)}> {binding.label}</button>
-                </td>
-            );
+            return <td><button type="button" onClick={() => binding.onClick(item)}> {binding.label}</button></td>
     }
 };
 
