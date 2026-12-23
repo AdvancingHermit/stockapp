@@ -56,7 +56,7 @@ const DatagridRow = <T extends object>({ item, bindings, rowNo }: DatagridRowPro
   return (
     <tr>
         {bindings.map((binding, index) =>
-            (<DatagridCell key={"row_" + {rowNo} + "_" + String(index)} item={item} binding={binding}/>)
+            (<DatagridCell key={`row_${rowNo}_${index}`} item={item} binding={binding}/>)
         )}
     </tr>
   );
@@ -79,7 +79,7 @@ export const Datagrid = <T extends object>({ items, columns, id }: DatagridProps
     <table>
         <thead><tr>
         {headers.map((header, index) =>(
-            <th id={"portfolio_" + id + "_header_" + index.toString()}>{header}</th>
+            <th key={`portfolio_${id}_header_${index.toString()}`}>{header}</th>
         ))}
         </tr></thead>
         
