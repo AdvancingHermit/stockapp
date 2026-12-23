@@ -9,7 +9,7 @@ type PopupProps = {
 function Popup({showPopup, closePopup, children}: PopupProps){
   if (!showPopup) {return null}
   return (
-    <div className="PopUp" >
+    <div className="Popup" >
         <button onClick={closePopup}>close</button>
         {children}
     </div>

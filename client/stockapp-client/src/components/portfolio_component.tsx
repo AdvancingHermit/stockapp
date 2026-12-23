@@ -6,6 +6,7 @@ import { get_holdings_from_portfolio } from '../controllers/holdings_controller'
 import { Datagrid, DatagridCellType } from './generics/datagrid'
 import AddHoldingComponent from './add_holding_component'
 import AddTransactionComponent from './add_transaction_component'
+import Expander from './generics/expander'
 
 type Props = {
   portfolio: PortfolioViewModel | null
@@ -15,7 +16,6 @@ export default function PortfolioComponent({ portfolio }: Props) {
   const { user } = useUser()
   const [holdings, setHoldings] = useState<HoldingView[]>([])
   const [loading, setLoading] = useState(true)
-  const [expanded, setExpanded] = useState(false)
   const [holdingAdding, holdingSetAdding] = useState(false)
   const [transactionAdding, transactionSetAdding] = useState(false)
   const [currentHoldingId, setCurrentHoldingId] = useState<number | null>(null)
@@ -38,12 +38,8 @@ export default function PortfolioComponent({ portfolio }: Props) {
 
   return (
     <div>
-      <button onClick={() => setExpanded(e => !e)} aria-expanded={expanded}>
-        {expanded ? "▾" : "▸"} {portfolio.portfolio_name}
-      </button>
-
-      {expanded && (
-        loading ? <p>Loading…</p> : (
+      <Expander header={portfolio.portfolio_name}>
+        {(loading ? <p>Loading…</p> : (
           <>
             <button onClick={() => holdingSetAdding(true)}>Add Holding</button>
             <AddHoldingComponent portfolioId={portfolio.portfolio_id} canShow={[holdingAdding, holdingSetAdding]} />
@@ -58,9 +54,9 @@ export default function PortfolioComponent({ portfolio }: Props) {
               ]} >  
             </Datagrid>
           </>
-        )
-      )}
-     
+        ))}  
+      </Expander>
+
       <AddTransactionComponent
         holdingId={currentHoldingId}
         canShow={[transactionAdding, transactionSetAdding]}
