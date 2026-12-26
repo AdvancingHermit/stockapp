@@ -11,7 +11,8 @@ from fastapi.responses import JSONResponse
 from oracledb.exceptions import IntegrityError
 
 from connect_database import *
-from models import portfolio_models, stock_models, transaction_models, user_models, holding_models
+from server.models.api import user_models
+from server.models.api import holding_models, portfolio_models, stock_models, transaction_models
 from stock import get_tickers
 from sql.stock.stock_queries import load_stock_sql
 from sql.user.user_queries import load_user_sql
@@ -85,7 +86,6 @@ async def create_item(portfolio: portfolio_models.PortfolioIn, session_token: st
             cursor.execute(load_stock_sql("create_portfolio"), 
                            {"userID": portfolio.user_id, "portfolioName": portfolio.portfolio_name})
             connection.commit()
-    return portfolio
     
 @app.post("/createHolding/")
 async def create_item(holding: holding_models.HoldingIn, session_token: str):

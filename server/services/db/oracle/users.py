@@ -1,0 +1,35 @@
+from services.db.interfaces.user_interface import UserDB, UserIn, UserToCheck, UserOut
+from services.db.oracle.oracle_db import OracleDBPool
+from sql.user.user_queries import load_user_sql
+import oracledb
+
+class OracleUserDB(UserDB):
+    def __init__(self, oracle_pool: OracleDBPool):
+        super().__init__()
+        self.pool = oracle_pool
+           
+    def create_user(self, new_user: UserIn) -> UserOut | None:
+        with self.pool.get_connection() as connection:
+            with connection.cursor() as cursor:
+                user_id_var = cursor.var(oracledb.NUMBER)
+
+                cursor.execute(load_user_sql("create_user"), {
+                    "usernameIn": new_user.username,
+                    "passwordIn": new_user.hashed_password,
+                    "user_id_out": user_id_var
+                })
+                user_id = int(user_id_var.getvalue()[0])
+                connection.commit()
+                return UserOut(user_id=user_id, username=new_user.username)
+
+    def get_user(self, username: str) -> UserToCheck | None:
+        with self.pool.get_connection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(load_user_sql("check_user"), {"usernameIn": username})
+                row = cursor.fetchone()
+    
+                if not row: 
+                    return None
+    
+                user_id, hashed_password = row
+                return UserToCheck(user_id=user_id, username=username, hashed_password=hashed_password)
