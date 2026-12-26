@@ -1,7 +1,10 @@
+from pathlib import Path
 from services.db.interfaces.db_interface import DBPool
 import oracledb 
 import os
 from dotenv import load_dotenv
+
+ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
 
 class OracleDBPool(DBPool):
     def __init__(self):
@@ -9,7 +12,7 @@ class OracleDBPool(DBPool):
         self.pool = None
 
     def create_connection(self):
-        load_dotenv()
+        load_dotenv(dotenv_path=ENV_PATH)
         db_wallet_path = os.getenv("ORACLE_DB_WALLETPATH")
         db_user = os.getenv("ORACLE_DB_USER")
         db_password = os.getenv("ORACLE_DB_PASSWORD")

@@ -1,31 +1,34 @@
-from datetime import datetime, timezone
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
-import secrets, hashlib
-
-import pandas as pd
-import bcrypt
-import uuid
-import oracledb
 from fastapi.responses import JSONResponse
-from oracledb.exceptions import IntegrityError
-
-from connect_database import *
-from server.models.api import user_models
-from server.models.api import holding_models, portfolio_models, stock_models, transaction_models
+from models.api import user_models, holding_models, portfolio_models, transaction_models
 from stock import get_tickers
-from sql.stock.stock_queries import load_stock_sql
-from sql.user.user_queries import load_user_sql
-from sql.auth.auth_queries import load_auth_sql
-from validation import *
-
 from contextlib import asynccontextmanager
-from connect_database import pool
+
+from services.db.interfaces import db_interface, user_interface, auth_interface, portfolio_interface, holding_interface, transaction_interface
+
+from services.db.oracle.oracle_db import OracleDBPool
+from services.db.oracle import users, auth, portfolios, holdings, transactions
+from controllers import user_controller, portfolio_controller, holdings_controller, transaction_controller
+
+def on_startup() -> tuple[db_interface.DBPool, user_interface.UserDB, auth_interface.DBAuth, portfolio_interface.PortfolioDB, holding_interface.HoldingDB, transaction_interface.TransactionDB]:
+    db_pool = OracleDBPool()
+    
+    user_db_service = users.OracleUserDB(db_pool)
+    auth_db_service = auth.OracleDBAuth(db_pool)
+    portfolio_db_service = portfolios.OraclePortfolioDB(db_pool)
+    holding_db_service = holdings.OracleHoldingDB(db_pool)
+    transaction_db_service = transactions.OracleTransactionDB(db_pool)
+
+    return db_pool, user_db_service, auth_db_service, portfolio_db_service, holding_db_service, transaction_db_service 
+    
+db_pool, user_db_service, auth_db_service, portfolio_db_service, holding_db_service, transaction_db_service = on_startup()
 
 @asynccontextmanager
 async def lifespan(app):
+    db_pool.create_connection()
     yield
-    pool.close()
+    db_pool.close_connection()
 
 app = FastAPI(lifespan=lifespan)
 
@@ -38,165 +41,44 @@ app.add_middleware(
 )
 
 @app.get("/stock/")
-async def read_item(tickers: str = Query(..., description='Comma-separated list of tickers')):
+async def get_ticker_prices(tickers: str = Query(..., description='Comma-separated list of tickers')):
     if not tickers:
         return JSONResponse(status_code=400, content={"error": "Tickers are empty"})
     return get_tickers(tickers)
 
 @app.post("/createUser/")
-async def create_item(user: user_models.UserIn) -> user_models.UserOut:
-    hashed_password = bcrypt.hashpw(user.password.encode('utf-8'), bcrypt.gensalt())
-    hashed_password_str = hashed_password.decode('utf-8') 
-    token = str(uuid.uuid4())
-
-    try:
-        with get_connection() as connection:
-            with connection.cursor() as cursor:
-                user_id_var = cursor.var(oracledb.NUMBER)
-
-                cursor.execute(load_user_sql("create_user"), {
-                    "usernameIn": user.username,
-                    "passwordIn": hashed_password_str,
-                    "user_id_out": user_id_var
-                })
-
-                user_id = int(user_id_var.getvalue()[0])
-
-                cursor.execute(load_auth_sql("create_usersession"), {
-                    "session_token": token,
-                    "user_id": user_id
-                })
-
-                connection.commit()
-                return user_models.UserOut(user_id=user_id, username=user.username, session_token=token)
-    except IntegrityError as e:
-        if "ORA-00001" in str(e):
-            return JSONResponse(status_code=400, content={"error": "Username already exists"})
-        raise
-    print("idk")
-    return None 
+async def create_user(user: user_models.UserIn) -> user_models.UserOut:
+    result = user_controller.create_user(user_db_service, auth_db_service, user)
+    return result
 
 @app.post("/createPortfolio/")
-async def create_item(portfolio: portfolio_models.PortfolioIn, session_token: str):
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            if not auth_user_session_token(cursor, portfolio.user_id, session_token):
-                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-            
-            cursor.execute(load_stock_sql("create_portfolio"), 
-                           {"userID": portfolio.user_id, "portfolioName": portfolio.portfolio_name})
-            connection.commit()
-    
+async def create_portfolio(portfolio: portfolio_models.PortfolioIn, session_token: str):
+    result = portfolio_controller.create_portfolio(portfolio_db_service, auth_db_service, portfolio, session_token)
+
 @app.post("/createHolding/")
-async def create_item(holding: holding_models.HoldingIn, session_token: str):
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            if not auth_portfolio_session_token(cursor, holding.portfolio_id, session_token):
-                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-            cursor.execute(load_stock_sql("get_stock_from_ticker"), 
-                           {"ticker": holding.ticker})
-            row  = cursor.fetchone()
-            stock_id = 0
-
-            if row is None:
-                stock_id_var = cursor.var(oracledb.NUMBER)
-                cursor.execute(load_stock_sql("create_stock"), 
-                                {"ticker": holding.ticker, "stockid": stock_id_var})
-                stock_id = int(stock_id_var.getvalue()[0])
-            else:
-                stock_id = row[0]
-
-            cursor.execute(load_stock_sql("create_holding"),
-                           {"portfolioID": holding.portfolio_id, "stockID": stock_id})
-            connection.commit()
-    return holding
+async def create_holding(holding: holding_models.HoldingIn, session_token: str):
+    result = holdings_controller.create_holding(holding_db_service, auth_db_service, holding, session_token)
 
 @app.post("/createTransaction/")
-async def create_item(transaction: transaction_models.TransactionIn, session_token: str):
-    print(transaction)
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            if not auth_holding_session_token(cursor, transaction.holding_id, session_token):
-                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-            
-            transaction_date = datetime.fromtimestamp(transaction.transaction_date / 1000, tz=timezone.utc)
-            cursor.execute(load_stock_sql("create_transaction"), 
-                           {"holdingID": transaction.holding_id, "sharePrice": transaction.share_price, "amount": transaction.amount, "totalPrice": transaction.total_price, "transactionType": transaction.transaction_type, "transactionDate": transaction_date})
-            connection.commit()
-    return transaction
+async def create_transaction(transaction: transaction_models.TransactionIn, session_token: str):
+    result = transaction_controller.create_transaction(transaction_db_service, auth_db_service, transaction, session_token)
 
 @app.post("/checkUser/")
-async def read_item(user: user_models.UserIn) -> user_models.UserOut:
-    print("yo_user", user)
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(load_user_sql("check_user"), 
-                           {"usernameIn": user.username})
-            row = cursor.fetchone()
-
-            if not row: 
-                return {"success": False, "message": "User not found"}
-
-            user_id, hashed_password = row
-
-            if not bcrypt.checkpw(user.password.encode('utf-8'), hashed_password.encode('utf-8')):
-                return {"success": False, "message": "Incorrect password"}
-            
-            new_session_token = str(uuid.uuid4())
-
-            cursor.execute(load_auth_sql("update_usersession"), {
-                "new_token": new_session_token,
-                "user_id": user_id
-            })
-
-            connection.commit()
-            print(user_models.UserOut(user_id=user_id, username=user.username, session_token=new_session_token))
-            return user_models.UserOut(user_id=user_id, username=user.username, session_token=new_session_token)
+async def check_user(user: user_models.UserToCheck) -> user_models.UserOut:
+    result = user_controller.check_user(user_db_service, auth_db_service, user)
+    return result
 
 @app.get("/getPortfolios/")
-async def read_item(user_id: int, session_token: str) -> portfolio_models.PortfoliosOut:
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            if not auth_user_session_token(cursor, user_id, session_token):
-                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-            cursor.execute(load_stock_sql("get_user_portfolios"), 
-                        {"userID": user_id})
-            rows = cursor.fetchall()
-            portfolios = [
-                portfolio_models.PortfolioOut(portfolio_id=portfolio_id, portfolio_name=portfolio_name) for portfolio_id, portfolio_name in rows
-            ]
-            return portfolio_models.PortfoliosOut(portfolios=portfolios)
-    return None
+async def get_portfolios(user_id: int, session_token: str) -> portfolio_models.PortfoliosOut:
+    result = portfolio_controller.get_user_portfolios(portfolio_db_service, auth_db_service, user_id, session_token)
+    return result
 
 @app.get("/getHoldings/")
-async def read_item(portfolio_id: int, session_token: str) -> holding_models.HoldingsOut:
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            if not auth_portfolio_session_token(cursor, portfolio_id, session_token):
-                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-            cursor.execute(load_stock_sql("get_portfolio_holdings"), 
-                          {"portfolioID": portfolio_id})
-            rows = cursor.fetchall() 
-            holdings = [
-                holding_models.HoldingOut(holding_id=holding_id, stock_id=stock_id, ticker=ticker, name=name) for holding_id, stock_id, ticker, name in rows
-            ]
-            return holding_models.HoldingsOut(holdings=holdings)
-
+async def get_holdings(portfolio_id: int, session_token: str) -> holding_models.HoldingsOut:
+    result = holdings_controller.get_portfolio_holdings(holding_db_service, auth_db_service, portfolio_id, session_token)
+    return result
 
 @app.get("/getPortfolioTransactions/")
-async def get_portfolio_transactions(portfolio_id: int, session_token: str) -> transaction_models.TransactionsOut:
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            if not auth_portfolio_session_token(cursor, portfolio_id, session_token):
-                return JSONResponse(status_code=400, content={"error": "Wrong Token"})
-            cursor.execute(load_stock_sql("get_portfolio_transactions"), 
-                           {"portfolioID": portfolio_id})
-
-            rows = cursor.fetchall()
-            holdings = [
-                transaction_models.TransactionOut(transaction_id=transaction_id, holding_id=holding_id, ticker=ticker, 
-                                                  name=name, share_price=share_price, amount=amount, total_price=total_price, 
-                                                  transaction_type=transaction_type, transaction_date=transaction_date) 
-                for transaction_id, holding_id, ticker, name, share_price, amount, total_price, transaction_type, transaction_date in rows
-            ]
-            return transaction_models.TransactionsOut(holdings=holdings)
+async def get_transactions(portfolio_id: int, session_token: str) -> transaction_models.TransactionsOut:
+    result = transaction_controller.get_portfolio_transactions(transaction_db_service, auth_db_service, portfolio_id, session_token)
+    return result
