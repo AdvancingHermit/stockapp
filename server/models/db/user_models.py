@@ -1,14 +1,14 @@
 from pydantic import BaseModel
 
-class UserIn(BaseModel):
+class DBUserIn(BaseModel):
     username: str
     hashed_password: str
 
-class UserToCheck(BaseModel):
+class DBUserToCheckOut(BaseModel):
     user_id: float
     username: str
     hashed_password: str
 
-class UserOut(BaseModel):
+class DBUserOut(BaseModel):
     user_id: float
     username: str

@@ -1,4 +1,4 @@
-from services.db.interfaces.user_interface import UserDB, UserIn, UserToCheck, UserOut
+from services.db.interfaces.user_interface import UserDB, DBUserIn, DBUserToCheckOut, DBUserOut
 from services.db.oracle.oracle_db import OracleDBPool
 from sql.user.user_queries import load_user_sql
 import oracledb
@@ -8,7 +8,7 @@ class OracleUserDB(UserDB):
         super().__init__()
         self.pool = oracle_pool
            
-    def create_user(self, new_user: UserIn) -> UserOut | None:
+    def create_user(self, new_user: DBUserIn) -> DBUserOut | None:
         with self.pool.get_connection() as connection:
             with connection.cursor() as cursor:
                 user_id_var = cursor.var(oracledb.NUMBER)
@@ -20,9 +20,9 @@ class OracleUserDB(UserDB):
                 })
                 user_id = int(user_id_var.getvalue()[0])
                 connection.commit()
-                return UserOut(user_id=user_id, username=new_user.username)
+                return DBUserOut(user_id=user_id, username=new_user.username)
 
-    def get_user(self, username: str) -> UserToCheck | None:
+    def get_user(self, username: str) -> DBUserToCheckOut | None:
         with self.pool.get_connection() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(load_user_sql("check_user"), {"usernameIn": username})
@@ -32,4 +32,4 @@ class OracleUserDB(UserDB):
                     return None
     
                 user_id, hashed_password = row
-                return UserToCheck(user_id=user_id, username=username, hashed_password=hashed_password)
+                return DBUserToCheckOut(user_id=user_id, username=username, hashed_password=hashed_password)
