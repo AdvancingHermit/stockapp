@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from models.api import user_models, holding_models, portfolio_models, transaction_models
@@ -10,6 +10,7 @@ from services.db.interfaces import db_interface, user_interface, auth_interface,
 from services.db.oracle.oracle_db import OracleDBPool
 from services.db.oracle import users, auth, portfolios, holdings, transactions
 from controllers import user_controller, portfolio_controller, holdings_controller, transaction_controller
+from exceptions import BaseAppException
 
 def on_startup() -> tuple[db_interface.DBPool, user_interface.UserDB, auth_interface.DBAuth, portfolio_interface.PortfolioDB, holding_interface.HoldingDB, transaction_interface.TransactionDB]:
     db_pool = OracleDBPool()
@@ -39,6 +40,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.exception_handler(BaseAppException)
+async def app_exception_handler(request: Request, exc: BaseAppException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"message": f"{exc.message}"},
+    )
+
 
 @app.get("/stock/")
 async def get_ticker_prices(tickers: str = Query(..., description='Comma-separated list of tickers')):

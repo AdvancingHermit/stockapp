@@ -8,7 +8,7 @@ class OracleDBAuth(DBAuth):
         super().__init__()
         self.pool = pool
 
-    def create_user_session_token(self, userID: float) -> str | None:
+    def create_user_session_token(self, userID: float) -> str:
         token = str(uuid.uuid4())
         with self.pool.get_connection() as connection:
             with connection.cursor() as cursor:
@@ -19,7 +19,7 @@ class OracleDBAuth(DBAuth):
                 connection.commit()
                 return token
 
-    def update_user_session_token(self, userID: float) -> str | None:
+    def update_user_session_token(self, userID: float) -> str:
         with self.pool.get_connection() as connection:
             with connection.cursor() as cursor:
                 new_session_token = str(uuid.uuid4())
