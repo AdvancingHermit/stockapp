@@ -52,7 +52,7 @@ async def app_exception_handler(request: Request, exc: BaseAppException):
     )
 
 
-@app.get("/stock/")
+@app.post("/stock/")
 async def get_ticker_prices(tickers: ticker_price_models.TickersPriceIn) -> ticker_price_models.TickerPricesOut:
     return ticker_service.get_ticker_prices(tickers)
 
