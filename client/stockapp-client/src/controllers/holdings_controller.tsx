@@ -63,9 +63,10 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
         if (stockTransactions != undefined){
             for (let j = 0; j < stockTransactions.length; j++){
                 const transaction = stockTransactions[j]
-                shares += transaction.amount
+                
                 totalPrice += transaction.total_price
                 avgPrice = (avgPrice * shares + transaction.share_price * transaction.amount) / (shares + transaction.amount)
+                shares += transaction.amount
             }
         }
 
