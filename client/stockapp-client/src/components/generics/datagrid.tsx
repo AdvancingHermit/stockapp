@@ -1,3 +1,4 @@
+import styles from './datagrid.module.css'
 // Apperently cant use enums because they dont exist in js (WHY?)
 //export enum DatagridCellType {Text, Amount}
 export const DatagridCellType = {
@@ -34,16 +35,16 @@ type DatagridCellProps<T> = {
 const DatagridCell = <T extends object>({ item, binding }: DatagridCellProps<T>) => {
     switch (binding.cellType){
         case DatagridCellType.Text:
-            return <td style={{textAlign: "left"}} >{String(item[binding.propertyBinding] ?? "")}</td>
+            return <td className={styles.DatagridCell} >{String(item[binding.propertyBinding] ?? "")}</td>
 
         case DatagridCellType.Amount:
             const value = item[binding.propertyBinding];
             if (typeof value !== "number")
                 throw new Error("Value isnt a number")
-            return <td style={{textAlign: "right"}} >{value.toFixed(2)}</td>
+            return <td className={styles.DatagridAmountCell} >{value.toFixed(2)}</td>
 
         case DatagridCellType.Button:
-            return <td><button type="button" onClick={() => binding.onClick(item)}> {binding.label}</button></td>
+            return <td className={styles.DatagridCell}><button type="button" onClick={() => binding.onClick(item)}> {binding.label}</button></td>
     }
 };
 
@@ -54,7 +55,7 @@ type DatagridRowProps<T> = {
 }
 const DatagridRow = <T extends object>({ item, bindings, rowNo }: DatagridRowProps<T>) => {
   return (
-    <tr>
+    <tr className={styles.DatagridRow}>
         {bindings.map((binding, index) =>
             (<DatagridCell key={`row_${rowNo}_${index}`} item={item} binding={binding}/>)
         )}
@@ -76,10 +77,10 @@ export const Datagrid = <T extends object>({ items, columns, id }: DatagridProps
     }
 
     return (
-    <table>
+    <table className={styles.Datagrid}>
         <thead><tr>
         {headers.map((header, index) =>(
-            <th key={`portfolio_${id}_header_${index.toString()}`}>{header}</th>
+            <th className={styles.DatagridHeaderCell} key={`portfolio_${id}_header_${index.toString()}`}>{header}</th>
         ))}
         </tr></thead>
         

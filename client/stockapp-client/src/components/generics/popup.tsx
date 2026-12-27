@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import styles from './popup.module.css'
 
 type PopupProps = {
     showPopup: boolean
@@ -9,7 +10,7 @@ type PopupProps = {
 function Popup({showPopup, closePopup, children}: PopupProps){
   if (!showPopup) {return null}
   return (
-    <div className="Popup" >
+    <div className={styles.Popup} >
         <button onClick={closePopup}>close</button>
         {children}
     </div>

@@ -1,0 +1,14 @@
+.Expander{
+  left: 100%;
+  top: 100%;
+  width: 100%;
+  border-radius: 1em;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+
+  background-color: var(--bg);
+  border: 2px solid var(--border);
+}

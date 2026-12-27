@@ -1,0 +1,27 @@
+.Datagrid{
+    background-color: var(--bg);
+    border: 2px solid var(--border);
+    border-collapse: collapse;
+}
+
+.DatagridRow{
+    background-color: var(--bg);
+    border: 2px solid var(--border);
+}
+
+.DatagridHeaderCell {
+  padding: 5px 5px;
+  border: 1px solid var(--border);
+}
+
+.DatagridCell{
+    text-align: left;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    padding: 0 5px;
+}
+
+.DatagridAmountCell{
+    composes: DatagridCell;
+    text-align: right;
+}
