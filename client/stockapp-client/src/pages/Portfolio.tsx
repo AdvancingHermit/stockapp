@@ -34,7 +34,7 @@ function Portfolio() {
 
     <form onSubmit={createPortfolio}>
       <p>Create Portfolio</p>
-      <label htmlFor="username">Portfolio Name:</label>
+      <label htmlFor="portfolioName">Portfolio Name:</label>
       <input
         type="text"
         id="portfolioName"

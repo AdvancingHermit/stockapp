@@ -23,12 +23,13 @@ export default function AddTransactionComponent({ holdingId, canShow }: AddTrans
   const [transactionType, setTransactionType] = useState<number>(BUY)
   const [amount, setAmount] = useState("")
   const [sharePrice, setSharePrice] = useState("")
+  const [totalAmount, setTotalAmount] = useState("")
   const [date, setDate] = useState(today())
   const [show, setShow] = canShow
 
   const amountNum = Number(amount)
   const priceNum = Number(sharePrice)
-  const total = amountNum > 0 && priceNum > 0 ? amountNum * priceNum : 0
+  const totalAmountNum = Number(totalAmount)
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()                       // stop the page from reloading
@@ -38,12 +39,14 @@ export default function AddTransactionComponent({ holdingId, canShow }: AddTrans
       return
     if (!(priceNum > 0))
       return
+    if (!(totalAmountNum > 0))
+      return
     if (!date) 
       return
     if (user == null) 
       return
     try {
-      const transaction = new CreateTransactionModel(holdingId, priceNum, amountNum, total, transactionType, date)
+      const transaction = new CreateTransactionModel(holdingId, priceNum, amountNum, totalAmountNum, transactionType, date)
       console.log("Creating Transaction")
       console.log(transaction)
       await create_transaction(transaction, user)
@@ -73,7 +76,7 @@ export default function AddTransactionComponent({ holdingId, canShow }: AddTrans
           <input
             type="number"
             min="0"
-            step="any"
+            step="1"
             value={amount}
             onChange={e => setAmount(e.target.value)}
             autoFocus
@@ -92,6 +95,17 @@ export default function AddTransactionComponent({ holdingId, canShow }: AddTrans
         </label>
 
         <label>
+          Total Amount:
+          <input
+            type="number"
+            min="0"
+            step="any"
+            value={totalAmount}
+            onChange={e => setTotalAmount(e.target.value)}
+          />
+        </label>
+
+        <label>
           Date
           <input
             type="date"
@@ -99,8 +113,6 @@ export default function AddTransactionComponent({ holdingId, canShow }: AddTrans
             onChange={e => setDate(e.target.value)}
           />
         </label>
-        <p>Total: {total.toFixed(2)}</p>
-
         <button type="submit">Add</button>
       </form>
     </Popup>
