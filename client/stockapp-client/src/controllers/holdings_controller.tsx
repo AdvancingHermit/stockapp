@@ -4,7 +4,7 @@ import { HoldingView } from '../models/holding_view_model'
 import { CreateHoldingModel } from '../models/holding_model'
 import { TickerPriceModelAPIIn, TickerPricesModelAPIOut } from '../models/ticker_price_models'
 import { UserLoggedInModel } from '../models/user_model'
-import { ViewPortfolioTransactionsModel, ViewPortfolioTransactionsModels } from '../models/transaction_model'
+import { TransactionType, ViewPortfolioTransactionsModel, ViewPortfolioTransactionsModels } from '../models/transaction_model'
 
 export async function create_holding(holding: CreateHoldingModel, user: UserLoggedInModel | null)  {
     if (holding == null || user == null)
@@ -49,25 +49,43 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
         let avgPrice: number = 0
         let totalPrice: number = 0
         let currentPrice: number = 0
+        let oneDayChange: number = 0
+        let oneDayChangePerc: number = 0
+        let totalChange: number = 0
+        let totalChangePerc: number = 0
         
         const stockPrice = tickerPrices.prices[holding.ticker]
         if (stockPrice != undefined)
         {
             currentPrice = stockPrice.current_price
+            oneDayChange = stockPrice.one_day_change
+            oneDayChangePerc = (currentPrice / (currentPrice - oneDayChange)) - 1 // new / old - 1
         }
 
         const stockTransactions = transactions.get(holding.ticker)
         if (stockTransactions != undefined){
             for (let j = 0; j < stockTransactions.length; j++){
                 const transaction = stockTransactions[j]
-                
-                totalPrice += transaction.total_price
-                avgPrice = (avgPrice * shares + transaction.share_price * transaction.amount) / (shares + transaction.amount)
-                shares += transaction.amount
+
+                if (transaction.transaction_type == TransactionType.Buy){
+                    totalPrice += transaction.total_price
+                    shares += transaction.amount
+                }
+                else if (transaction.transaction_type == TransactionType.Sell){
+                    totalPrice -= transaction.total_price
+                    shares -= transaction.amount
+                }
+            }
+            const curMarketValue = shares * currentPrice 
+            totalChange = curMarketValue - totalPrice
+            totalChangePerc = (curMarketValue / totalPrice) - 1
+            if (shares != 0){
+                avgPrice = totalPrice / shares   
             }
         }
 
-        const holdingview: HoldingView = new HoldingView(holding.holding_id, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.portfolio_id)
+        const holdingview: HoldingView = new HoldingView(holding.holding_id, holding.ticker, shares, avgPrice, totalPrice, currentPrice, portfolio.portfolio_id,
+                                                         oneDayChange, oneDayChangePerc, totalChange, totalChangePerc)
         holdingviews.push(holdingview)
     }
     console.log("return")

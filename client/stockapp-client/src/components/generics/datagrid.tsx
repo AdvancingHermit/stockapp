@@ -2,36 +2,52 @@ import styles from './datagrid.module.css'
 // Apperently cant use enums because they dont exist in js (WHY?)
 //export enum DatagridCellType {Text, Amount}
 export const DatagridCellType = {
-  Text: "Text",
-  Amount: "Amount",
-  Button: "Button"
+    Text: "Text",
+    Amount: "Amount",
+    Percentage: "Percentage",
+    Button: "Button"
 } as const;
 export type DatagridCellType = (typeof DatagridCellType)[keyof typeof DatagridCellType];
 
 export type DatagridBinding<T> =
     {
-      cellType: typeof DatagridCellType.Text;
-      propertyBinding: keyof T;
-    } | 
-    {
-      cellType: typeof DatagridCellType.Amount;
-      propertyBinding: keyof T;
-    } | 
-    {
-      cellType: typeof DatagridCellType.Button;
-      label: string;
-      onClick: (item: T) => void;
+      cellType: typeof DatagridCellType.Text
+      propertyBinding: keyof T
+    }
+    | {
+      cellType: typeof DatagridCellType.Amount
+      propertyBinding: keyof T
+      shouldSignColor?: boolean
+    }
+    | {
+      cellType: typeof DatagridCellType.Percentage
+      propertyBinding: keyof T
+      shouldSignColor?: boolean
+    }
+    | {
+      cellType: typeof DatagridCellType.Button
+      label: string
+      onClick: (item: T) => void
     }
     
 export type DatagridColumn<T> = {
-  header: string;
-  binding: DatagridBinding<T>;
+    header: string;
+    binding: DatagridBinding<T>;
 };
 
 type DatagridCellProps<T> = {
     item: T
     binding: DatagridBinding<T>
 }
+
+function getSign(num: number) : string | undefined {
+    if (num == 0)
+        return undefined
+    if (num > 0)
+        return "positive"
+    return "negative"
+}
+
 const DatagridCell = <T extends object>({ item, binding }: DatagridCellProps<T>) => {
     switch (binding.cellType){
         case DatagridCellType.Text:
@@ -41,7 +57,14 @@ const DatagridCell = <T extends object>({ item, binding }: DatagridCellProps<T>)
             const value = item[binding.propertyBinding];
             if (typeof value !== "number")
                 throw new Error("Value isnt a number")
-            return <td className={styles.DatagridAmountCell} >{value.toFixed(2)}</td>
+            return <td className={styles.DatagridAmountCell} sign={binding.shouldSignColor ? getSign(value) : undefined} >{value.toFixed(2)}</td>
+        
+        case DatagridCellType.Percentage:
+            const percentageFloat = item[binding.propertyBinding];
+            if (typeof percentageFloat !== "number")
+                throw new Error("Value isnt a number")
+            const percentageString: string = (percentageFloat * 100).toFixed(2) + "%"
+            return <td className={styles.DatagridAmountCell} sign={binding.shouldSignColor ? getSign(percentageFloat) : undefined} >{percentageString}</td>
 
         case DatagridCellType.Button:
             return <td className={styles.DatagridCell}><button type="button" onClick={() => binding.onClick(item)}> {binding.label}</button></td>
