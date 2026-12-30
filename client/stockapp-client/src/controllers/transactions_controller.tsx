@@ -1,4 +1,4 @@
-import { send_post_request, Params } from './api_controller'
+import { send_post_request } from './api_controller'
 import { CreateTransactionModel } from '../models/transaction_model'
 import { UserLoggedInModel } from '../models/user_model'
 
@@ -7,9 +7,7 @@ export async function create_transaction(transaction: CreateTransactionModel, us
         return
 
     const jsonBody: string = JSON.stringify(transaction)
-    const params: Params = new Params()
-    params.set("session_token", user.session_token)
 
-    const result = await send_post_request("createTransaction/", jsonBody, params)
+    const result = await send_post_request("createTransaction/", jsonBody, user.session_token)
     console.log(result)
 }

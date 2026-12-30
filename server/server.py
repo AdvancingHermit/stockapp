@@ -1,6 +1,8 @@
-from fastapi import FastAPI, Request
+from typing import Annotated
+from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from models.api import ticker_price_models, user_models, holding_models, portfolio_models, transaction_models
 from contextlib import asynccontextmanager
 
@@ -44,6 +46,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+bearer_scheme = HTTPBearer()
+def get_session_token(credentials: Annotated[HTTPAuthorizationCredentials, Depends(bearer_scheme)]) -> str:
+    return credentials.credentials
+
 @app.exception_handler(BaseAppException)
 async def app_exception_handler(request: Request, exc: BaseAppException):
     return JSONResponse(
@@ -62,15 +68,15 @@ async def create_user(user: user_models.UserIn) -> user_models.UserOut:
     return result
 
 @app.post("/createPortfolio/")
-async def create_portfolio(portfolio: portfolio_models.PortfolioIn, session_token: str):
+async def create_portfolio(portfolio: portfolio_models.PortfolioIn, session_token: Annotated[str, Depends(get_session_token)]):
     result = portfolio_controller.create_portfolio(portfolio_db_service, auth_db_service, portfolio, session_token)
 
 @app.post("/createHolding/")
-async def create_holding(holding: holding_models.HoldingIn, session_token: str):
+async def create_holding(holding: holding_models.HoldingIn, session_token: Annotated[str, Depends(get_session_token)]):
     result = holdings_controller.create_holding(holding_db_service, auth_db_service, holding, session_token)
 
 @app.post("/createTransaction/")
-async def create_transaction(transaction: transaction_models.TransactionIn, session_token: str):
+async def create_transaction(transaction: transaction_models.TransactionIn, session_token: Annotated[str, Depends(get_session_token)]):
     result = transaction_controller.create_transaction(transaction_db_service, auth_db_service, transaction, session_token)
 
 @app.post("/checkUser/")
@@ -79,16 +85,16 @@ async def check_user(user: user_models.UserToCheck) -> user_models.UserOut:
     return result
 
 @app.get("/getPortfolios/")
-async def get_portfolios(user_id: int, session_token: str) -> portfolio_models.PortfoliosOut:
+async def get_portfolios(user_id: int, session_token: Annotated[str, Depends(get_session_token)]) -> portfolio_models.PortfoliosOut:
     result = portfolio_controller.get_user_portfolios(portfolio_db_service, auth_db_service, user_id, session_token)
     return result
 
 @app.get("/getHoldings/")
-async def get_holdings(portfolio_id: int, session_token: str) -> holding_models.HoldingsOut:
+async def get_holdings(portfolio_id: int, session_token: Annotated[str, Depends(get_session_token)]) -> holding_models.HoldingsOut:
     result = holdings_controller.get_portfolio_holdings(holding_db_service, auth_db_service, portfolio_id, session_token)
     return result
 
 @app.get("/getPortfolioTransactions/")
-async def get_transactions(portfolio_id: int, session_token: str) -> transaction_models.TransactionsOut:
+async def get_transactions(portfolio_id: int, session_token: Annotated[str, Depends(get_session_token)]) -> transaction_models.TransactionsOut:
     result = transaction_controller.get_portfolio_transactions(transaction_db_service, auth_db_service, portfolio_id, session_token)
     return result

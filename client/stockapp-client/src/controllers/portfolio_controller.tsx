@@ -7,10 +7,8 @@ export async function create_portfolio(portfolio: CreatePortfolioModel, user: Us
         return
 
     const jsonBody: string = JSON.stringify(portfolio)
-    const params: Params = new Params()
-    params.set("session_token", user.session_token)
 
-    const result = await send_post_request("createPortfolio/", jsonBody, params)
+    const result = await send_post_request("createPortfolio/", jsonBody, user.session_token)
     console.log(result)
 }
 
@@ -20,9 +18,8 @@ export async function get_portfolios_for_user(user: UserLoggedInModel | null) : 
 
     const params: Params = new Params()
     params.set("user_id", user.id)
-    params.set("session_token", user.session_token)
 
-    const result = await send_get_request<PortfolioViewModels>("getPortfolios/", params)
+    const result = await send_get_request<PortfolioViewModels>("getPortfolios/", user.session_token, params)
     console.log("yo port")
     console.log(result)
     console.log(result.portfolios.length)

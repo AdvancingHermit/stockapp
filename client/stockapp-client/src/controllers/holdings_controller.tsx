@@ -2,7 +2,7 @@ import { send_get_request, send_post_request, Params } from './api_controller'
 import { PortfolioViewModel } from '../models/portfolio_model'
 import { HoldingView } from '../models/holding_view_model'
 import { CreateHoldingModel } from '../models/holding_model'
-import { TickerPriceModelAPIIn, TickerPriceModelAPIOut, TickerPricesModelAPIOut } from '../models/ticker_price_models'
+import { TickerPriceModelAPIIn, TickerPricesModelAPIOut } from '../models/ticker_price_models'
 import { UserLoggedInModel } from '../models/user_model'
 import { ViewPortfolioTransactionsModel, ViewPortfolioTransactionsModels } from '../models/transaction_model'
 
@@ -11,10 +11,8 @@ export async function create_holding(holding: CreateHoldingModel, user: UserLogg
         return
 
     const jsonBody: string = JSON.stringify(holding)
-    const params: Params = new Params()
-    params.set("session_token", user.session_token)
 
-    const result = await send_post_request("createHolding/", jsonBody, params)
+    const result = await send_post_request("createHolding/", jsonBody, user.session_token)
     console.log(result)
 }
 
@@ -24,10 +22,9 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
 
     const params: Params = new Params()
     params.set("portfolio_id", portfolio.portfolio_id)
-    params.set("session_token", user.session_token)
 
-    const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", params)
-    const portfolioTransactions = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", params)
+    const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", user.session_token, params)
+    const portfolioTransactions = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", user.session_token, params)
 
     const tickerPrices: TickerPricesModelAPIOut = await get_stock_prices(holdingsModel)
     const transactions = new Map<string, ViewPortfolioTransactionsModel[]>()
@@ -95,7 +92,7 @@ export async function get_stock_prices(transactions: ViewPortfolioTransactionsMo
     const params: Params = new Params()
     const ticker_price_body: string = JSON.stringify(new TickerPriceModelAPIIn(tickers))
 
-    const result = await send_post_request<TickerPricesModelAPIOut>("stock/", ticker_price_body, params)
+    const result = await send_post_request<TickerPricesModelAPIOut>("stock/", ticker_price_body, undefined, params)
     console.log("stock prices")
     console.log(result)
     return result

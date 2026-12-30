@@ -1,5 +1,5 @@
 import { UserRegisterModel, UserLoggedInModel } from '../models/user_model'
-import { send_post_request, Params } from './api_controller'
+import { send_post_request } from './api_controller'
 
 export async function create_user(user: UserRegisterModel)  {
     if (user.username == "" || user.password == "")
@@ -14,10 +14,9 @@ export async function check_user(user: UserRegisterModel) : Promise<UserLoggedIn
     if (user.username == "" || user.password == "")
         return null
 
-    const params: Params = new Params()
     const body: string = JSON.stringify(new UserRegisterModel(user.username, user.password))
 
-    const result = await send_post_request<UserLoggedInModel | null>("checkUser/", body, params)
+    const result = await send_post_request<UserLoggedInModel | null>("checkUser/", body)
     
     console.log("got2")
     console.log(result)

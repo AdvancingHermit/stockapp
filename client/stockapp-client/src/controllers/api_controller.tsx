@@ -16,34 +16,51 @@ function create_url_formatted_params(params: Params) : string {
     return url_string
 }
 
-export async function send_get_request<T>(endpoint: string, params: Params = new Params()) : Promise<T> {
+function create_header(auth_token: string | undefined = undefined) : Record<string, string> { 
+    const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+    }
+    if (auth_token != undefined) {
+        headers["Authorization"] = `Bearer ${auth_token}`
+    }
+    return headers
+}
+
+export async function send_get_request<T>(endpoint: string, auth_token: string | undefined = undefined, params: Params = new Params()) : Promise<T> {
     const url: string = baseUrl + endpoint + create_url_formatted_params(params)
     console.log(url)
-
-    const response = await fetch(url)
+    const headers = create_header(auth_token)
+    const response = await fetch(url, {
+        method: "GET", 
+        headers
+    })
 
     if (!response.ok) {
-        if (response.status === 404) {
-            throw new Error('Data not found')
-        } else if (response.status === 500) {
-            throw new Error('Server error')
-        } else {
-            throw new Error('Network response was not ok')
-        }
+        const errBody = await response.json().catch(() => null)
+        const detail = errBody?.message ?? errBody?.detail ?? response.statusText
+        throw new Error(`API GET failed (${response.status}): ${detail}`)
     }
+
     const data = await response.json()
     return (typeof data === "string" ? JSON.parse(data) : data) as T
 }
 
-export async function send_post_request<T>(endpoint: string, jsonBody: string, params: Params = new Params()) : Promise<T> {
+export async function send_post_request<T>(endpoint: string, jsonBody: string, auth_token: string | undefined = undefined, params: Params = new Params()) : Promise<T> {
     const url: string = baseUrl + endpoint + create_url_formatted_params(params)
     console.log(url)
+    const headers = create_header(auth_token)
 
     const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: jsonBody
     })
+
+    if (!response.ok) {
+        const errBody = await response.json().catch(() => null)
+        const detail = errBody?.message ?? errBody?.detail ?? response.statusText
+        throw new Error(`API POST failed (${response.status}): ${detail}`)
+    }
 
     const result = await response.json()
     console.log("Success", result)
