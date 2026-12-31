@@ -48,8 +48,16 @@ export default function PortfolioComponent({ portfolio }: Props) {
               items={holdings} id={portfolio.portfolio_id}
               columns={[
                 {header: "Ticker", binding: {propertyBinding: "ticker", cellType: DatagridCellType.Text} },
+                {header: "Shares", binding: {propertyBinding: "shares", cellType: DatagridCellType.Text} },
                 {header: "Avg Cost", binding: {propertyBinding: "avg_price", cellType: DatagridCellType.Amount} },
                 {header: "Current Price", binding: {propertyBinding: "current_price", cellType: DatagridCellType.Amount} },
+                {header: "Total Cost", binding: {propertyBinding: "total_price", cellType: DatagridCellType.Amount} },
+
+                {header: "1 Day Change %", binding: {propertyBinding: "one_day_change_perc", cellType: DatagridCellType.Percentage, shouldSignColor: true} },
+                {header: "1 Day Change", binding: {propertyBinding: "one_day_change", cellType: DatagridCellType.Amount, shouldSignColor: true} },
+                {header: "Total Change %", binding: {propertyBinding: "total_change_perc", cellType: DatagridCellType.Percentage, shouldSignColor: true} },
+                {header: "Total Change", binding: {propertyBinding: "total_change", cellType: DatagridCellType.Amount, shouldSignColor: true} },
+                
                 {header: "Add Transaction",  binding: {cellType: DatagridCellType.Button, label: "Add", onClick: (holding) => {setCurrentHoldingId(holding.holding_id); transactionSetAdding(true);} }}
               ]} >  
             </Datagrid>

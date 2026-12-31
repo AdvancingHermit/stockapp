@@ -25,3 +25,11 @@
     composes: DatagridCell;
     text-align: right;
 }
+
+.DatagridAmountCell[sign="positive"] {
+    color: var(--positive-number-green)
+}
+
+.DatagridAmountCell[sign="negative"] {
+    color: var(--negative-number-red)
+}
