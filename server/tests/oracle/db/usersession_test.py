@@ -2,7 +2,7 @@ import pytest
 from services.db.oracle.auth import OracleDBAuth
 from tests.oracle.helpers import create_test_user, create_test_portfolio, create_test_holding
 
-class TestUserClass:
+class TestUsersessionClass:
     def test_create_and_update_usersession(self, oracle_db_pool):
         auth_service_db = OracleDBAuth(oracle_db_pool)
 
