@@ -3,8 +3,8 @@ from services.db.interfaces.portfolio_interface import PortfolioIn
 from services.db.oracle.portfolios import OraclePortfolioDB
 from tests.oracle.helpers import create_test_user
 
-class TestPortfolioClass:
-    def test_create_portfolio(self, oracle_db_pool):
+class TestOraclePortfolioClass:
+    def test_oracle_create_portfolio(self, oracle_db_pool):
         portfolio_service_db = OraclePortfolioDB(oracle_db_pool)
         portfolio_user = create_test_user(oracle_db_pool, "portfolio_user")
 

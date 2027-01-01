@@ -5,8 +5,8 @@ from tests.oracle.helpers import create_test_user, create_test_portfolio, create
 import datetime
 from datetime import timezone
 
-class TestTransactionClass:
-    def test_create_transaction(self, oracle_db_pool):
+class TestOracleTransactionClass:
+    def test_oracle_create_transaction(self, oracle_db_pool):
         transaction_service_db = OracleTransactionDB(oracle_db_pool)
         portfolio_user = create_test_user(oracle_db_pool, "portfolio_user")
         holding_portfolio = create_test_portfolio(oracle_db_pool, portfolio_user.user_id, "holding_portfolio")
@@ -25,7 +25,7 @@ class TestTransactionClass:
         assert transactions_in_holding.transactions[0].holding_id == new_db_transaction.holding_id
         assert transactions_in_holding.transactions[0].ticker == new_db_transaction.ticker
 
-    def test_get_portfolio_transactions_sees_all_transactions(self, oracle_db_pool):
+    def test_oracle_get_portfolio_transactions_sees_all_transactions(self, oracle_db_pool):
         transaction_service_db = OracleTransactionDB(oracle_db_pool)
         portfolio_user = create_test_user(oracle_db_pool, "portfolio_user")
         holding_portfolio = create_test_portfolio(oracle_db_pool, portfolio_user.user_id, "holding_portfolio_1")

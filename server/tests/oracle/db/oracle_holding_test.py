@@ -3,8 +3,8 @@ from services.db.interfaces.holding_interface import HoldingIn
 from services.db.oracle.holdings import OracleHoldingDB
 from tests.oracle.helpers import create_test_user, create_test_portfolio
 
-class TestHoldingClass:
-    def test_create_holding(self, oracle_db_pool):
+class TestOracleHoldingClass:
+    def test_oracle_create_holding(self, oracle_db_pool):
         holding_service_db = OracleHoldingDB(oracle_db_pool)
         portfolio_user = create_test_user(oracle_db_pool, "portfolio_user")
         holding_portfolio = create_test_portfolio(oracle_db_pool, portfolio_user.user_id, "holding_portfolio")
@@ -23,7 +23,7 @@ class TestHoldingClass:
         assert holdings_in_db.holdings[0].stock_id == new_db_holding.stock_id
         assert holdings_in_db.holdings[0].ticker == new_db_holding.ticker
 
-    def test_create_holding_does_note_create_duplicate_stock_row(self, oracle_db_pool):
+    def test_oracle_create_holding_does_note_create_duplicate_stock_row(self, oracle_db_pool):
         holding_service_db = OracleHoldingDB(oracle_db_pool)
         portfolio_user_1 = create_test_user(oracle_db_pool, "portfolio_user_1")
         holding_portfolio_1 = create_test_portfolio(oracle_db_pool, portfolio_user_1.user_id, "holding_portfolio_1")
