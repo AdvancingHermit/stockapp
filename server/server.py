@@ -68,8 +68,9 @@ async def create_user(user: user_models.UserIn) -> user_models.UserOut:
     return result
 
 @app.post("/createPortfolio/")
-async def create_portfolio(portfolio: portfolio_models.PortfolioIn, session_token: Annotated[str, Depends(get_session_token)]):
+async def create_portfolio(portfolio: portfolio_models.PortfolioIn, session_token: Annotated[str, Depends(get_session_token)]) -> portfolio_models.PortfolioOut:
     result = portfolio_controller.create_portfolio(portfolio_db_service, auth_db_service, portfolio, session_token)
+    return result
 
 @app.post("/createHolding/")
 async def create_holding(holding: holding_models.HoldingIn, session_token: Annotated[str, Depends(get_session_token)]):
