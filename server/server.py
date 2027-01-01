@@ -12,7 +12,7 @@ from services.db.interfaces import db_interface, user_interface, auth_interface,
 from services.stock.yahooquery.ticker_prices import YQueryTickerPrices
 from services.db.oracle.oracle_db import OracleDBPool
 from services.db.oracle import users, auth, portfolios, holdings, transactions
-from controllers import user_controller, portfolio_controller, holdings_controller, transaction_controller
+from controllers import ticker_controller, user_controller, portfolio_controller, holdings_controller, transaction_controller
 from exceptions import BaseAppException
 
 def on_startup() -> tuple[ticker_prices.TickerPrices, db_interface.DBPool, user_interface.UserDB, auth_interface.DBAuth, portfolio_interface.PortfolioDB, holding_interface.HoldingDB, transaction_interface.TransactionDB]:
@@ -60,7 +60,8 @@ async def app_exception_handler(request: Request, exc: BaseAppException):
 
 @app.post("/stock/")
 async def get_ticker_prices(tickers: ticker_price_models.TickersPriceIn) -> ticker_price_models.TickerPricesOut:
-    return ticker_service.get_ticker_prices(tickers)
+    result = ticker_controller.get_ticker_prices(ticker_service, tickers)
+    return result
 
 @app.post("/createUser/")
 async def create_user(user: user_models.UserIn) -> user_models.UserOut:
