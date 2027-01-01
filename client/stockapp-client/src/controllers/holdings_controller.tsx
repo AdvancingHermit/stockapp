@@ -5,6 +5,7 @@ import { CreateHoldingModel } from '../models/holding_model'
 import { TickerPriceModelAPIIn, TickerPricesModelAPIOut } from '../models/ticker_price_models'
 import { UserLoggedInModel } from '../models/user_model'
 import { TransactionType, ViewPortfolioTransactionsModel, ViewPortfolioTransactionsModels } from '../models/transaction_model'
+import { HoldingModelAPIOut, HoldingsModelAPIOut } from '../models/holding_model'
 
 export async function create_holding(holding: CreateHoldingModel, user: UserLoggedInModel | null)  {
     if (holding == null || user == null)
@@ -23,13 +24,13 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
     const params: Params = new Params()
     params.set("portfolio_id", portfolio.portfolio_id)
 
-    const holdingsModel = await send_get_request<ViewPortfolioTransactionsModels>("getHoldings/", user.session_token, params)
+    const holdingsModel = await send_get_request<HoldingsModelAPIOut>("getHoldings/", user.session_token, params)
     const portfolioTransactions = await send_get_request<ViewPortfolioTransactionsModels>("getPortfolioTransactions/", user.session_token, params)
 
     const tickerPrices: TickerPricesModelAPIOut = await get_stock_prices(holdingsModel)
     const transactions = new Map<string, ViewPortfolioTransactionsModel[]>()
-    for (var i = 0; i < portfolioTransactions.holdings.length; i++){
-        const transaction: ViewPortfolioTransactionsModel = portfolioTransactions.holdings[i]
+    for (var i = 0; i < portfolioTransactions.transactions.length; i++){
+        const transaction: ViewPortfolioTransactionsModel = portfolioTransactions.transactions[i]
         let list = transactions.get(transaction.ticker)
         
         if (list == undefined){
@@ -43,7 +44,7 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
 
     const holdingviews: HoldingView[] = [] 
     for (var i = 0; i < holdingsModel.holdings.length; i++){
-        const holding: ViewPortfolioTransactionsModel = holdingsModel.holdings[i]
+        const holding: HoldingModelAPIOut = holdingsModel.holdings[i]
         
         let shares: number = 0
         let avgPrice: number = 0
@@ -93,18 +94,18 @@ export async function get_holdings_from_portfolio(user: UserLoggedInModel, portf
     return holdingviews
 }   
 
-export async function get_stock_prices(transactions: ViewPortfolioTransactionsModels) : Promise<TickerPricesModelAPIOut> {
-    if (transactions == null || transactions.holdings.length == 0)
+export async function get_stock_prices(holdings: HoldingsModelAPIOut) : Promise<TickerPricesModelAPIOut> {
+    if (holdings == null || holdings.holdings.length == 0)
         return new TickerPricesModelAPIOut({});
 
     const tickers: string[] = []
 
-    for (let i = 0; i < transactions.holdings.length; i++) {
-        if (tickers.includes(transactions.holdings[i].ticker)) {
+    for (let i = 0; i < holdings.holdings.length; i++) {
+        if (tickers.includes(holdings.holdings[i].ticker)) {
             continue
         }
-        console.log(transactions.holdings[i].ticker)
-        tickers.push(transactions.holdings[i].ticker)
+        console.log(holdings.holdings[i].ticker)
+        tickers.push(holdings.holdings[i].ticker)
     }
 
     const params: Params = new Params()

@@ -22,4 +22,4 @@ class TransactionOut(BaseModel):
     transaction_date: datetime
 
 class TransactionsOut(BaseModel):
-    holdings: list[TransactionOut]
+    transactions: list[TransactionOut]

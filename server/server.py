@@ -79,8 +79,9 @@ async def create_holding(holding: holding_models.HoldingIn, session_token: Annot
     return result
 
 @app.post("/createTransaction/")
-async def create_transaction(transaction: transaction_models.TransactionIn, session_token: Annotated[str, Depends(get_session_token)]):
+async def create_transaction(transaction: transaction_models.TransactionIn, session_token: Annotated[str, Depends(get_session_token)]) -> transaction_models.TransactionOut:
     result = transaction_controller.create_transaction(transaction_db_service, auth_db_service, transaction, session_token)
+    return result
 
 @app.post("/checkUser/")
 async def check_user(user: user_models.UserToCheck) -> user_models.UserOut:

@@ -22,10 +22,10 @@ export class CreateTransactionModel {
 }
 
 export class ViewPortfolioTransactionsModels {
-    holdings: ViewPortfolioTransactionsModel[]
+    transactions: ViewPortfolioTransactionsModel[]
 
-  constructor(holdings: ViewPortfolioTransactionsModel[]) {
-    this.holdings = holdings
+  constructor(transactions: ViewPortfolioTransactionsModel[]) {
+    this.transactions = transactions
   }
 }
 

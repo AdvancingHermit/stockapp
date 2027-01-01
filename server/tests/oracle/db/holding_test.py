@@ -34,7 +34,7 @@ class TestHoldingClass:
         new_db_holding_1 = holding_service_db.create_holding(test_holding_1)
         test_holding_2 = HoldingIn(portfolio_id=holding_portfolio_2.portfolio_id, ticker="AAPL")
         new_db_holding_2 = holding_service_db.create_holding(test_holding_2)
-        assert "AAPL" == new_db_holding_1.ticker == new_db_holding_1.ticker
+        assert "AAPL" == new_db_holding_1.ticker == new_db_holding_2.ticker
         assert new_db_holding_1.stock_id == new_db_holding_2.stock_id
 
         holdings_in_db_1 = holding_service_db.get_holdings_from_portfolio(holding_portfolio_1.portfolio_id)

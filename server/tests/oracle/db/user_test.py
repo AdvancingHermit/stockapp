@@ -16,6 +16,7 @@ class TestUserClass:
         user_in_db = user_service_db.get_user(test_user.username)
         assert user_in_db.username == test_user.username
         assert user_in_db.user_id == new_db_user.user_id
+        assert user_in_db.hashed_password == test_user.hashed_password
 
     def test_duplicate_username(self, oracle_db_pool):
         user_service_db = OracleUserDB(oracle_db_pool)
