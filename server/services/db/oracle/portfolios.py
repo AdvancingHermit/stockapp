@@ -12,7 +12,7 @@ class OraclePortfolioDB(PortfolioDB):
         with self.pool.get_connection() as connection:
             with connection.cursor() as cursor:
                 portfolio_id_var = cursor.var(oracledb.NUMBER)            
-                cursor.execute(load_stock_sql("create_portfolio"), {"userID": new_portfolio.user_id, "portfolioName": new_portfolio.portfolio_name, "portfolio_id_out": portfolio_id_var})
+                cursor.execute(load_stock_sql("create_portfolio"), {"userID": new_portfolio.user_id, "portfolioName": new_portfolio.portfolio_name, "portfolioIDOut": portfolio_id_var})
                 portfolio_id = int(portfolio_id_var.getvalue()[0])
                 connection.commit()
                 return PortfolioOut(portfolio_id=portfolio_id, portfolio_name=new_portfolio.portfolio_name)

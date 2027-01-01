@@ -73,8 +73,9 @@ async def create_portfolio(portfolio: portfolio_models.PortfolioIn, session_toke
     return result
 
 @app.post("/createHolding/")
-async def create_holding(holding: holding_models.HoldingIn, session_token: Annotated[str, Depends(get_session_token)]):
+async def create_holding(holding: holding_models.HoldingIn, session_token: Annotated[str, Depends(get_session_token)]) -> holding_models.HoldingOut:
     result = holdings_controller.create_holding(holding_db_service, auth_db_service, holding, session_token)
+    return result
 
 @app.post("/createTransaction/")
 async def create_transaction(transaction: transaction_models.TransactionIn, session_token: Annotated[str, Depends(get_session_token)]):
