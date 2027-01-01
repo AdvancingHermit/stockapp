@@ -1,5 +1,5 @@
 import pytest
-from exceptions import UsernameAlreadyExists
+from exceptions import UsernameAlreadyExists, WrongCredentials
 from services.db.interfaces.user_interface import DBUserIn
 from services.db.oracle.users import OracleUserDB
 
@@ -27,3 +27,13 @@ class TestUserClass:
         test_user2 = DBUserIn(username="duplicate_user", hashed_password="duplicate_user_hashed_pass2")
         with pytest.raises(UsernameAlreadyExists):
             user_service_db.create_user(test_user2)
+
+    def test_username_not_found(self, oracle_db_pool):
+        user_service_db = OracleUserDB(oracle_db_pool)
+        
+        test_user1 = DBUserIn(username="duplicate_user", hashed_password="duplicate_user_hashed_pass")
+        user_service_db.create_user(test_user1)
+        user_service_db.get_user(test_user1.username)
+
+        with pytest.raises(WrongCredentials):
+            user_service_db.get_user("should_raise")
