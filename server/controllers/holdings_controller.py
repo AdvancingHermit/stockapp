@@ -7,7 +7,7 @@ def create_holding(holding_db_service: HoldingDB, auth_db_service: DBAuth, new_h
     if not auth_db_service.auth_portfolio_session_token(new_holding.portfolio_id, session_token):
         raise AuthFailed()
 
-    holding_db_service.create_holding(new_holding)
+    return holding_db_service.create_holding(new_holding)
 
 def get_portfolio_holdings(holding_db_service: HoldingDB, auth_db_service: DBAuth, portfolio_id: float, session_token: str) -> HoldingsOut:
     if not auth_db_service.auth_portfolio_session_token(portfolio_id, session_token):
